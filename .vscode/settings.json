@@ -9,5 +9,8 @@
   "update.mode": "none",
   "extensions.autoUpdate": false,
   "deno.enablePaths": ["supabase/functions"],
-  "[sql]": { "editor.tabSize": 2 }
+  "[sql]": {
+    "editor.tabSize": 2
+  },
+  "chat.agent.thinking.collapsedTools": "all"
 }
