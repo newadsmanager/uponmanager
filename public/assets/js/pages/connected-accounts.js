@@ -78,7 +78,11 @@ async function init(ctx) {
     try {
       const { url, simulated } = await callFunction('meta-oauth', { action: 'start', business_id: businessId });
       if (simulated) {
-        showAlert('warning', t('accounts.liveModeRequired'));
+        const translated = t('accounts.liveModeRequired');
+        const message = translated === 'accounts.liveModeRequired'
+          ? 'Meta live login is not configured yet. Facebook username and password login will appear only after META_APP_ID and META_APP_SECRET are set and Edge Functions are redeployed.'
+          : translated;
+        showAlert('warning', message);
         setLoading(btn, false);
         return;
       }
