@@ -47,19 +47,26 @@ jobs:
           META_LOGIN_CONFIG_ID: ${{ secrets.META_LOGIN_CONFIG_ID }}
         run: |
           test -n "$TOKEN_ENCRYPTION_KEY" || { echo "::error::TOKEN_ENCRYPTION_KEY secret missing"; exit 1; }
-          test -n "$META_APP_ID" || { echo "::error::META_APP_ID secret missing"; exit 1; }
-          test -n "$META_APP_SECRET" || { echo "::error::META_APP_SECRET secret missing"; exit 1; }
+
           cat > /tmp/uponmanager-secrets.env <<EOF
           APP_URL=https://uponmanager.com
           ALLOWED_ORIGINS=https://uponmanager.com,http://127.0.0.1:5500,http://localhost:5500,http://localhost:5173
-          META_SIMULATION=false
-          META_APP_ID=${META_APP_ID}
-          META_APP_SECRET=${META_APP_SECRET}
           META_API_VERSION=v26.0
-          META_LOGIN_CONFIG_ID=${META_LOGIN_CONFIG_ID}
           META_REDIRECT_URI=https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/meta-oauth
           TOKEN_ENCRYPTION_KEY=${TOKEN_ENCRYPTION_KEY}
           EOF
+
+          if [[ -n "$META_APP_ID" && -n "$META_APP_SECRET" ]]; then
+            echo "META_SIMULATION=false" >> /tmp/uponmanager-secrets.env
+            echo "META_APP_ID=${META_APP_ID}" >> /tmp/uponmanager-secrets.env
+            echo "META_APP_SECRET=${META_APP_SECRET}" >> /tmp/uponmanager-secrets.env
+            echo "META_LOGIN_CONFIG_ID=${META_LOGIN_CONFIG_ID}" >> /tmp/uponmanager-secrets.env
+            echo "Meta live OAuth credentials configured."
+          else
+            echo "META_SIMULATION=true" >> /tmp/uponmanager-secrets.env
+            echo "::warning::META_APP_ID or META_APP_SECRET is missing; deploying in Meta simulation mode."
+          fi
+
           supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" --env-file /tmp/uponmanager-secrets.env
 
       - name: Deploy all functions
