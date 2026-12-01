@@ -14,8 +14,8 @@ if [[ -z "${SUPABASE_ACCESS_TOKEN:-}" ]]; then
 fi
 
 cat > "$ENV_FILE" <<EOF
-APP_URL=http://127.0.0.1:5500
-ALLOWED_ORIGINS=http://127.0.0.1:5500,http://localhost:5500,http://localhost:5173
+APP_URL=https://uponmanager.com
+ALLOWED_ORIGINS=https://uponmanager.com,http://127.0.0.1:5500,http://localhost:5500,http://localhost:5173
 META_SIMULATION=true
 META_API_VERSION=v26.0
 META_REDIRECT_URI=https://${PROJECT_REF}.supabase.co/functions/v1/meta-oauth
