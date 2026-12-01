@@ -16,10 +16,21 @@ fi
 cat > "$ENV_FILE" <<EOF
 APP_URL=https://uponmanager.com
 ALLOWED_ORIGINS=https://uponmanager.com,http://127.0.0.1:5500,http://localhost:5500,http://localhost:5173
-META_SIMULATION=true
+META_SIMULATION=false
+META_APP_ID=${META_APP_ID:-}
+META_APP_SECRET=${META_APP_SECRET:-}
 META_API_VERSION=v26.0
 META_REDIRECT_URI=https://${PROJECT_REF}.supabase.co/functions/v1/meta-oauth
+TOKEN_ENCRYPTION_KEY=${TOKEN_ENCRYPTION_KEY:-}
 EOF
+
+for required in META_APP_ID META_APP_SECRET TOKEN_ENCRYPTION_KEY; do
+  if [[ -z "${!required:-}" ]]; then
+    echo "$required is required in your shell environment." >&2
+    rm -f "$ENV_FILE"
+    exit 1
+  fi
+done
 
 npx --yes supabase@latest secrets set --project-ref "$PROJECT_REF" --env-file "$ENV_FILE"
 npx --yes supabase@latest functions deploy --project-ref "$PROJECT_REF"

@@ -42,13 +42,21 @@ jobs:
       - name: Configure production Edge Function secrets
         env:
           TOKEN_ENCRYPTION_KEY: ${{ secrets.TOKEN_ENCRYPTION_KEY }}
+          META_APP_ID: ${{ secrets.META_APP_ID }}
+          META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
+          META_LOGIN_CONFIG_ID: ${{ secrets.META_LOGIN_CONFIG_ID }}
         run: |
           test -n "$TOKEN_ENCRYPTION_KEY" || { echo "::error::TOKEN_ENCRYPTION_KEY secret missing"; exit 1; }
+          test -n "$META_APP_ID" || { echo "::error::META_APP_ID secret missing"; exit 1; }
+          test -n "$META_APP_SECRET" || { echo "::error::META_APP_SECRET secret missing"; exit 1; }
           cat > /tmp/uponmanager-secrets.env <<EOF
           APP_URL=https://uponmanager.com
-          ALLOWED_ORIGINS=https://uponmanager.com
-          META_SIMULATION=true
+          ALLOWED_ORIGINS=https://uponmanager.com,http://127.0.0.1:5500,http://localhost:5500,http://localhost:5173
+          META_SIMULATION=false
+          META_APP_ID=${META_APP_ID}
+          META_APP_SECRET=${META_APP_SECRET}
           META_API_VERSION=v26.0
+          META_LOGIN_CONFIG_ID=${META_LOGIN_CONFIG_ID}
           META_REDIRECT_URI=https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/meta-oauth
           TOKEN_ENCRYPTION_KEY=${TOKEN_ENCRYPTION_KEY}
           EOF
