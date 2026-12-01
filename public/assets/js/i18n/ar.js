@@ -241,6 +241,7 @@ export default {
       missing_code: 'لم يُرجع فيسبوك رمز التفويض. حاول مرة أخرى.',
       exchange_failed: 'تعذّر إكمال الربط مع فيسبوك. حاول مرة أخرى.',
     },
+    liveModeRequired: 'تسجيل الدخول الحقيقي لـ Meta غير مُعدّ بعد. أضف META_APP_ID وMETA_APP_SECRET في GitHub Actions، ثم أعد نشر Supabase. سيتم فتح صفحة تسجيل دخول فيسبوك وآذونات الوصول بشكل آمن بعد تفعيل الوضع الحقيقي.',
   },
 
   creatives: {

@@ -241,6 +241,7 @@ export default {
       missing_code: 'Facebook did not return an authorization code. Please try again.',
       exchange_failed: 'We could not complete the connection with Facebook. Please try again.',
     },
+    liveModeRequired: 'Meta live login is not configured yet. Add META_APP_ID and META_APP_SECRET in GitHub Actions, then redeploy Supabase. Facebook will open its secure login and permission page only after live mode is enabled.',
   },
 
   creatives: {
