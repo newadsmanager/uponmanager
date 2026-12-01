@@ -67,7 +67,7 @@ jobs:
             echo "::warning::META_APP_ID or META_APP_SECRET is missing; deploying in Meta simulation mode."
           fi
 
-          supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" --env-file /tmp/uponmanager-secrets.env
+          supabase secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" --env-file /tmp/uponmanager-secrets.env
 
       - name: Deploy all functions
         run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF"
