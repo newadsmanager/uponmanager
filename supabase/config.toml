@@ -1,7 +1,7 @@
 # Supabase CLI configuration — used by the GitHub Actions deploy workflow.
 # (The Supabase CLI itself is not run on macOS Big Sur; see docs/SETUP-BIG-SUR.md.)
 
-project_id = "ai-ads-manager"
+project_id = "uponmanager"
 
 # All functions authenticate the caller inside the function (requireUser),
 # because the Meta OAuth redirect cannot carry a Supabase JWT and the new
