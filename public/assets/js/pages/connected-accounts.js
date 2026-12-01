@@ -76,7 +76,12 @@ async function init(ctx) {
     const btn = e.currentTarget;
     setLoading(btn, true);
     try {
-      const { url } = await callFunction('meta-oauth', { action: 'start', business_id: businessId });
+      const { url, simulated } = await callFunction('meta-oauth', { action: 'start', business_id: businessId });
+      if (simulated) {
+        showAlert('warning', t('accounts.liveModeRequired'));
+        setLoading(btn, false);
+        return;
+      }
       const target = new URL(url);
       const allowed = target.hostname === 'www.facebook.com' || target.hostname.endsWith('.supabase.co');
       if (target.protocol !== 'https:' || !allowed) throw new Error(t('accounts.badUrl'));
