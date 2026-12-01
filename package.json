@@ -13,5 +13,8 @@
     "i18n:check": "node scripts/i18n-check.mjs",
     "lint:js": "node --check scripts/serve.js && for f in $(find public/assets/js -name '*.js'); do node --check \"$f\" || exit 1; done && echo 'JS syntax OK'",
     "deploy:supabase": "bash scripts/deploy-supabase.sh"
+  },
+  "dependencies": {
+    "passport-facebook": "^3.0.0"
   }
 }
