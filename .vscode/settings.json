@@ -1,0 +1,13 @@
+{
+  "editor.tabSize": 2,
+  "editor.formatOnSave": false,
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "html.format.wrapLineLength": 120,
+  "files.exclude": { "**/.DS_Store": true },
+  "update.mode": "none",
+  "extensions.autoUpdate": false,
+  "deno.enablePaths": ["supabase/functions"],
+  "[sql]": { "editor.tabSize": 2 }
+}

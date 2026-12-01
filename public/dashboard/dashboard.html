@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="dashboard.title">Dashboard</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/AAM.png" type="image/png">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body class="dashboard-page">
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <div class="page-intro">
+          <h2 id="welcome" data-i18n="dashboard.welcome">Welcome</h2>
+          <p data-i18n="dashboard.lead">Here's where your advertising setup stands.</p>
+        </div>
+
+        <div id="sim-banner" class="alert alert-sim" role="status" style="margin-bottom: var(--space-6);" hidden>
+          <span class="badge badge-sim" data-i18n="common.simulation">Simulation</span>
+          <p data-i18n="dashboard.simBanner">The server is running in simulation mode. Connected accounts are fake test data and nothing is sent to Meta.</p>
+        </div>
+
+        <section class="stats" id="stats" data-i18n-attr="aria-label:dashboard.usage" aria-label="Usage">
+          <div class="stat"><div class="skeleton" style="height:56px"></div></div>
+          <div class="stat"><div class="skeleton" style="height:56px"></div></div>
+          <div class="stat"><div class="skeleton" style="height:56px"></div></div>
+          <div class="stat"><div class="skeleton" style="height:56px"></div></div>
+        </section>
+
+        <div class="grid grid-main-side">
+          <section class="card" aria-labelledby="setup-title">
+            <div class="card-header">
+              <h2 id="setup-title" data-i18n="dashboard.gettingStarted">Getting started</h2>
+              <span class="badge" id="setup-progress">…</span>
+            </div>
+            <div class="card-body" id="checklist"></div>
+          </section>
+
+          <div class="grid" style="align-content:start;">
+            <section class="card" aria-labelledby="automation-title">
+              <div class="card-header">
+                <h2 id="automation-title" data-i18n="dashboard.automation">Automation</h2>
+                <a class="btn btn-ghost btn-sm" href="./settings.html" data-i18n="common.edit">Edit</a>
+              </div>
+              <div class="card-body" id="automation"></div>
+            </section>
+
+            <section class="card" aria-labelledby="notif-title">
+              <div class="card-header">
+                <h2 id="notif-title" data-i18n="dashboard.notifications">Notifications</h2>
+                <button type="button" class="btn btn-ghost btn-sm" id="mark-read" data-i18n="dashboard.markRead">Mark all read</button>
+              </div>
+              <div class="card-body" id="notifications"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/dashboard.js"></script>
+</body>
+</html>

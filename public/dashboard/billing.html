@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="billing.title">Plan & billing</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <div id="order-panel" hidden></div>
+        <div class="grid grid-2" style="margin-bottom:var(--space-6)">
+        <section class="card " aria-labelledby="current-title">
+          <div class="card-header"><h2 id="current-title" data-i18n="billing.current">Current plan</h2></div>
+          <div class="card-body" id="current"></div>
+        </section>
+        <section class="card " aria-labelledby="usage-title">
+          <div class="card-header"><h2 id="usage-title" data-i18n="billing.usage">Usage this month</h2></div>
+          <div class="card-body" id="usage"></div>
+        </section>
+        </div>
+        <section class="card" aria-labelledby="plans-title" style="margin-bottom:var(--space-6)">
+          <div class="card-header">
+            <h2 id="plans-title" data-i18n="billing.choose">Choose a plan</h2>
+            <div class="period-toggle" role="group" data-i18n-attr="aria-label:billing.period" aria-label="Billing period">
+              <button type="button" data-period="monthly" aria-pressed="true" data-i18n="billing.monthly">Monthly</button>
+              <button type="button" data-period="yearly" aria-pressed="false" data-i18n="billing.yearly">Yearly</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <p class="muted" id="yearly-note" hidden></p>
+            <div class="plan-grid" id="plans"></div>
+          </div>
+        </section>
+        <section class="card" id="pay-card" aria-labelledby="pay-title" hidden style="margin-bottom:var(--space-6)">
+          <div class="card-header"><h2 id="pay-title" data-i18n="billing.method">Payment method</h2></div>
+          <form class="card-body" id="pay-form" data-min-role="owner">
+            <p id="pay-summary"></p>
+            <fieldset style="border:0;padding:0;margin:0">
+              <legend class="sr-only" data-i18n="billing.method">Payment method</legend>
+              <div class="method-grid" id="methods"></div>
+            </fieldset>
+            <p class="hint" data-i18n="billing.secureNote">You pay on the provider's secure page. We never see or store card details.</p>
+            <div class="form-actions">
+              <button type="button" class="btn btn-ghost" id="pay-cancel" data-i18n="common.cancel">Cancel</button>
+              <button type="submit" class="btn btn-primary" data-i18n="billing.continue">Continue to payment</button>
+            </div>
+          </form>
+        </section>
+        <section class="card " aria-labelledby="orders-title">
+          <div class="card-header"><h2 id="orders-title" data-i18n="billing.history">Payment history</h2></div>
+          <div class="card-body" id="orders"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/billing.js"></script>
+</body>
+</html>

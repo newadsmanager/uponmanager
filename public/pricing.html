@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="public.pricingTitle">Pricing — AI Ads Manager</title>
+  <meta name="description" content="Simple prepaid plans for Facebook and Instagram advertising automation. Pay by card, Qi Card, FIB, ZainCash, PayPal or bank transfer.">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <script src="assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">A</span><span data-i18n="common.appName">AI Ads Manager</span></a>
+      <nav class="site-nav" data-i18n-attr="aria-label:nav.main" aria-label="Primary">
+        <a class="hide-sm" href="./features.html" data-i18n="public.features">Features</a>
+        <a class="hide-sm" href="./pricing.html" data-i18n="public.pricing" aria-current="page">Pricing</a>
+        <a class="hide-sm" href="./login.html" data-auth="out" data-i18n="common.signIn">Sign in</a>
+        <a class="btn btn-primary btn-sm" href="./register.html" data-auth="out" data-i18n="common.startTrial">Start free trial</a>
+        <a class="btn btn-primary btn-sm" href="./dashboard/dashboard.html" data-auth="in" data-i18n="common.openDashboard" hidden>Open dashboard</a>
+        <button type="button" class="btn btn-ghost btn-sm lang-toggle" data-lang-toggle>العربية</button>
+        <button type="button" class="btn btn-ghost btn-icon" data-theme-toggle data-i18n-attr="aria-label:common.toggleTheme" aria-label="Toggle theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="public.pricing">Pricing</span>
+          <h1 data-i18n="public.pricingHead">Simple plans. Your ad spend stays yours.</h1>
+          <p class="muted" data-i18n="public.pricingLead">Plans cover the software only. Ad spend is paid directly to Meta from your own ad account, inside the limits you set.</p>
+          <div class="period-toggle" role="group" data-i18n-attr="aria-label:billing.period" aria-label="Billing period" style="margin-top:var(--space-4)">
+            <button type="button" data-period="monthly" aria-pressed="true" data-i18n="billing.monthly">Monthly</button>
+            <button type="button" data-period="yearly" aria-pressed="false" data-i18n="billing.yearly">Yearly</button>
+          </div>
+          <p class="subtle" id="yearly-note" hidden></p>
+        </div>
+        <div class="plan-grid" id="plans"><p class="muted" data-i18n="common.loading">Loading…</p></div>
+        <p class="subtle" style="margin-top:var(--space-6)" data-i18n="public.payMethods">Pay with Visa/Mastercard (Qi Card), FIB, ZainCash, Stripe, PayPal or bank transfer — availability depends on your country.</p>
+        <p class="subtle" data-i18n="public.trialNote">Every account starts with a free trial. No card required.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© <span data-year></span> <span data-i18n="common.rights">AI Ads Manager</span></span>
+      <nav data-i18n-attr="aria-label:public.footerNav" aria-label="Footer">
+        <a href="./features.html" data-i18n="public.features">Features</a>
+        <a href="./pricing.html" data-i18n="public.pricing">Pricing</a>
+        <a href="./about.html" data-i18n="public.about">About</a>
+        <a href="./contact.html" data-i18n="public.contact">Contact</a>
+        <a href="./privacy.html" data-i18n="common.privacy">Privacy policy</a>
+        <a href="./terms.html" data-i18n="common.terms">Terms of service</a>
+        <a href="./data-deletion.html" data-i18n="common.dataDeletion">Data deletion</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="assets/js/pages/pricing.js"></script>
+</body>
+</html>

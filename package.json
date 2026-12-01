@@ -1,0 +1,17 @@
+{
+  "name": "ai-ads-manager",
+  "version": "0.5.0",
+  "private": true,
+  "description": "Autonomous AI advertising SaaS for Facebook & Instagram (HTML, CSS, vanilla JS, Supabase, Cloudflare Pages).",
+  "type": "module",
+  "engines": {
+    "node": ">=22 <23"
+  },
+  "scripts": {
+    "dev": "node scripts/serve.js",
+    "check:env": "bash scripts/check-env.sh",
+    "i18n:check": "node scripts/i18n-check.mjs",
+    "lint:js": "node --check scripts/serve.js && for f in $(find public/assets/js -name '*.js'); do node --check \"$f\" || exit 1; done && echo 'JS syntax OK'",
+    "deploy:supabase": "bash scripts/deploy-supabase.sh"
+  }
+}

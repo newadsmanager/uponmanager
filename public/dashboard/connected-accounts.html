@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="accounts.title">Connected accounts</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/images/AAM.png" type="image/png">
+  <script src="assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/components.css">
+  <link rel="stylesheet" href="assets/css/dashboard.css">
+  <link rel="stylesheet" href="assets/css/responsive.css">
+</head>
+<body class="dashboard-page connected-page">
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <div class="page-intro row-between">
+          <div>
+            <h2 data-i18n="accounts.heading">Facebook &amp; Instagram</h2>
+            <p data-i18n="accounts.lead">Connect with Facebook Login, then choose which ad account and Page the AI may use. Your access token is encrypted and never reaches the browser.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="connect-btn" data-min-role="admin" data-i18n="accounts.connect">Connect Facebook</button>
+        </div>
+
+        <div id="page-alert" class="alert" role="alert" style="margin-bottom: var(--space-6);" hidden></div>
+
+        <section class="card" aria-labelledby="conn-title" style="margin-bottom: var(--space-6);">
+          <div class="card-header"><h2 id="conn-title" data-i18n="accounts.connections">Connections</h2></div>
+          <div class="card-body" id="connections"></div>
+        </section>
+
+        <div class="grid grid-2">
+          <section class="card" aria-labelledby="acct-title">
+            <div class="card-header">
+              <h2 id="acct-title" data-i18n="accounts.adAccounts">Ad accounts</h2>
+              <span class="subtle" id="acct-limit"></span>
+            </div>
+            <div class="card-body" id="ad-accounts"></div>
+          </section>
+
+          <section class="card" aria-labelledby="pages-title">
+            <div class="card-header"><h2 id="pages-title" data-i18n="accounts.pages">Facebook Pages</h2></div>
+            <div class="card-body" id="pages"></div>
+          </section>
+        </div>
+
+        <section class="card" aria-labelledby="ig-title" style="margin-top: var(--space-6);">
+          <div class="card-header"><h2 id="ig-title" data-i18n="accounts.instagram">Instagram professional accounts</h2></div>
+          <div class="card-body" id="instagram"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="assets/js/pages/connected-accounts.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="creatives.title">Creative library</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body class="dashboard-page creative-page">
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <div class="page-intro">
+          <h2 data-i18n="creatives.title">Creative library</h2>
+          <p data-i18n="creatives.lead">Upload the videos and images you want to advertise. Files are stored privately and only you (and the server, on your behalf) can access them.</p>
+        </div>
+
+        <div class="grid grid-main-side" style="margin-bottom: var(--space-8);">
+          <section class="card" aria-labelledby="upload-title">
+            <div class="card-header"><h2 id="upload-title" data-i18n="creatives.upload">Upload</h2></div>
+            <div class="card-body">
+              <div class="dropzone" id="dropzone">
+                <input type="file" id="file-input" data-min-role="editor" multiple accept="video/mp4,video/quicktime,image/jpeg,image/png,image/webp" aria-describedby="drop-help">
+                <strong data-i18n="creatives.drop">Drop files here or click to browse</strong>
+                <p class="subtle" id="drop-help" data-i18n="creatives.dropHelp">MP4 or MOV up to 500 MB · JPG, PNG or WebP up to 30 MB</p>
+              </div>
+              <div id="upload-queue" style="margin-top: var(--space-4);"></div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="tips-title">
+            <div class="card-header"><h2 id="tips-title" data-i18n="creatives.tipsTitle">What works best</h2></div>
+            <div class="card-body">
+              <ul class="subtle" style="padding-inline-start: 1.1em; margin: 0;">
+                <li data-i18n="creatives.tip1">Vertical 9:16 or 4:5 for Reels, Stories and Feed.</li>
+                <li data-i18n="creatives.tip2">Show the product in the first 3 seconds.</li>
+                <li data-i18n="creatives.tip3">At least 1080 px on the short side.</li>
+                <li data-i18n="creatives.tip4">Readable without sound: add captions.</li>
+                <li data-i18n="creatives.tip5">Keep text overlays small and clear.</li>
+              </ul>
+            </div>
+          </section>
+        </div>
+
+        <div class="row-between" style="margin-bottom: var(--space-4);">
+          <h2 style="margin:0; font-size: var(--text-lg);" data-i18n="creatives.yours">Your creatives</h2>
+          <label class="row subtle" for="filter"><span data-i18n="creatives.show">Show</span>
+            <select class="select" id="filter" style="width:auto; min-height:34px;">
+              <option value="all" data-i18n="creatives.fAll">All active</option>
+              <option value="video" data-i18n="creatives.fVideo">Videos</option>
+              <option value="image" data-i18n="creatives.fImage">Images</option>
+              <option value="archived" data-i18n="creatives.fArchived">Archived</option>
+            </select>
+          </label>
+        </div>
+        <div id="library"></div>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/creative-library.js"></script>
+</body>
+</html>

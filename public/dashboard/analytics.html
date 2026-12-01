@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="analytics.title">Analytics</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <div class="filters">
+          <label class="visually-hidden" for="range" data-i18n="analytics.range">Date range</label>
+          <select class="select" id="range">
+            <option value="7" data-i18n="analytics.last7">Last 7 days</option>
+            <option value="14" data-i18n="analytics.last14">Last 14 days</option>
+            <option value="30" selected data-i18n="analytics.last30">Last 30 days</option>
+            <option value="90" data-i18n="analytics.last90">Last 90 days</option>
+          </select>
+          <label class="visually-hidden" for="campaign" data-i18n="analytics.campaign">Campaign</label>
+          <select class="select" id="campaign"></select>
+          <span class="grow"></span>
+          <span class="subtle" id="synced"></span>
+          <button type="button" class="btn btn-secondary" id="sync-btn" data-i18n="analytics.sync">Update now</button>
+        </div>
+
+        <div id="sim-note" class="alert alert-sim" role="status" style="margin-bottom: var(--space-5);" hidden><p data-i18n="analytics.simNote">Simulated data.</p></div>
+        <section class="stats" id="kpis" aria-label="KPIs"></section>
+
+        <div class="grid grid-2">
+          <section class="card chart-card" aria-labelledby="spend-title">
+            <div class="card-header"><h2 id="spend-title" data-i18n="analytics.dailySpend">Daily spend</h2>
+              <button type="button" class="btn btn-ghost btn-sm" data-table-toggle="spend" data-i18n="analytics.showTable">Show table</button></div>
+            <div class="card-body"><div id="spend-chart"></div><div id="spend-table" hidden></div></div>
+          </section>
+          <section class="card chart-card" aria-labelledby="clicks-title">
+            <div class="card-header"><h2 id="clicks-title" data-i18n="analytics.dailyClicks">Daily link clicks</h2>
+              <button type="button" class="btn btn-ghost btn-sm" data-table-toggle="clicks" data-i18n="analytics.showTable">Show table</button></div>
+            <div class="card-body"><div id="clicks-chart"></div><div id="clicks-table" hidden></div></div>
+          </section>
+        </div>
+
+        <section class="card chart-card" aria-labelledby="bycamp-title" style="margin-top: var(--space-6);">
+          <div class="card-header"><h2 id="bycamp-title" data-i18n="analytics.byCampaign">Results by campaign</h2></div>
+          <div class="card-body"><div id="bycamp-chart"></div><div id="bycamp-table" style="margin-top: var(--space-5);"></div></div>
+        </section>
+
+        <section class="card" id="optimizations" aria-labelledby="opt-title" style="margin-top: var(--space-6);">
+          <div class="card-header"><h2 id="opt-title" data-i18n="optimization.title">AI optimization activity</h2>
+            <a class="btn btn-ghost btn-sm" href="/dashboard/settings.html#automation" data-i18n="optimization.rules">Rules</a></div>
+          <div class="card-body">
+            <p class="subtle" data-i18n="optimization.lead">The AI reviews running campaigns every 6 hours.</p>
+            <div id="opt-log"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/analytics.js"></script>
+</body>
+</html>

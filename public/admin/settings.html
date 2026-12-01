@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="admin.settingsTitle">Platform settings</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <div class="grid" style="gap:var(--space-6);grid-template-columns:minmax(0,1fr)">
+          <section class="card" aria-labelledby="gen-title">
+            <div class="card-header"><h2 id="gen-title" data-i18n="admin.general">General</h2></div>
+            <form class="card-body" id="general-form">
+              <label class="check-row"><input type="checkbox" name="maintenance_mode"> <span data-i18n="admin.maintenance">Maintenance mode (banner + publishing blocked)</span></label>
+              <div class="field" style="margin-top:var(--space-4)"><label for="meta_api_version" data-i18n="admin.metaVersion">Meta API version</label>
+                <input class="input ltr" id="meta_api_version" name="meta_api_version" pattern="v[0-9]{2}\.[0-9]" maxlength="8" style="max-width:160px"></div>
+              <div class="form-actions"><button type="submit" class="btn btn-primary" data-i18n="common.save">Save changes</button></div>
+            </form>
+          </section>
+          <section class="card" aria-labelledby="pay-title">
+            <div class="card-header"><h2 id="pay-title" data-i18n="admin.paymentMethods">Payment methods</h2></div>
+            <form class="card-body" id="billing-form">
+              <p class="hint" data-i18n="admin.paymentHint">A method is offered only when it is switched on here AND its secrets are set in Supabase.</p>
+              <div class="method-grid" id="provider-toggles"></div>
+              <div class="field" style="margin-top:var(--space-4)"><label for="yearly" data-i18n="admin.yearlyMonths">Yearly plan = monthly price ×</label>
+                <input class="input" id="yearly" name="yearly_months_charged" type="number" min="1" max="12" step="1" style="max-width:120px"></div>
+              <div class="grid grid-2">
+                <div class="field"><label for="bank_en" data-i18n="admin.bankEn">Bank transfer instructions (English)</label>
+                  <textarea class="textarea" id="bank_en" name="bank_en" rows="4" maxlength="1000" dir="ltr"></textarea></div>
+                <div class="field"><label for="bank_ar" data-i18n="admin.bankAr">Bank transfer instructions (Arabic)</label>
+                  <textarea class="textarea" id="bank_ar" name="bank_ar" rows="4" maxlength="1000" dir="rtl" lang="ar"></textarea></div>
+              </div>
+              <div class="form-actions"><button type="submit" class="btn btn-primary" data-i18n="common.save">Save changes</button></div>
+            </form>
+          </section>
+          <section class="card" aria-labelledby="plans-title">
+            <div class="card-header"><h2 id="plans-title" data-i18n="admin.planLimits">Plans, prices and limits</h2></div>
+            <form class="card-body" id="plans-form">
+              <div class="table-wrap" id="plans-table"></div>
+              <p class="hint" data-i18n="admin.planHint">Prices are per month. Limits are per month (ad accounts, campaigns and users are totals).</p>
+              <div class="form-actions"><button type="submit" class="btn btn-primary" data-i18n="common.save">Save changes</button></div>
+            </form>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/admin-settings.js"></script>
+</body>
+</html>

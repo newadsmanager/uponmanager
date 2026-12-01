@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="notifications.title">Notifications</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <section class="card" aria-labelledby="list-title">
+          <div class="card-header">
+            <h2 id="list-title" data-i18n="notifications.title">Notifications</h2>
+            <div class="row">
+              <select class="select" id="filter" style="width:auto" data-i18n-attr="aria-label:notifications.filter" aria-label="Filter">
+                <option value="all" data-i18n="notifications.all">All</option>
+                <option value="unread" data-i18n="notifications.unread">Unread</option>
+              </select>
+              <button type="button" class="btn btn-secondary btn-sm" id="mark-all" data-i18n="dashboard.markRead">Mark all as read</button>
+            </div>
+          </div>
+          <div class="card-body" id="list"></div>
+          <div class="card-body" style="padding-top:0"><button type="button" class="btn btn-ghost btn-sm" id="more" hidden data-i18n="common.loadMore">Load more</button></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/notifications.js"></script>
+</body>
+</html>

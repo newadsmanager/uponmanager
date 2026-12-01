@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="campaign.detailsTitle">Campaign details</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <div class="page-intro row-between">
+          <div>
+            <h2 id="c-name">…</h2>
+            <div class="row" id="c-badges"></div>
+          </div>
+          <div class="row" id="c-actions"></div>
+        </div>
+        <div id="c-alerts" class="stack" style="margin-bottom: var(--space-6);"></div>
+        <div class="grid grid-2">
+          <section class="card" aria-labelledby="ov-title">
+            <div class="card-header"><h2 id="ov-title" data-i18n="campaign.overview">Overview</h2></div>
+            <div class="card-body" id="c-overview"></div>
+          </section>
+          <section class="card" aria-labelledby="ad-title">
+            <div class="card-header"><h2 id="ad-title" data-i18n="campaign.ad">Ad</h2></div>
+            <div class="card-body" id="c-ad"></div>
+          </section>
+          <section class="card" aria-labelledby="aud-title">
+            <div class="card-header"><h2 id="aud-title" data-i18n="campaign.audience">Audience &amp; placements</h2></div>
+            <div class="card-body" id="c-audience"></div>
+          </section>
+          <section class="card" aria-labelledby="perf-title">
+            <div class="card-header"><h2 id="perf-title" data-i18n="campaign.performance">Performance</h2>
+              <a class="btn btn-ghost btn-sm" id="perf-link" href="/dashboard/analytics.html" data-i18n="analytics.title">Analytics</a></div>
+            <div class="card-body">
+              <div class="stats" id="perf-kpis" style="grid-template-columns: repeat(2, minmax(0, 1fr));"></div>
+              <div id="perf-chart"></div>
+            </div>
+          </section>
+        </div>
+        <section class="card" aria-labelledby="copt-title" style="margin-top: var(--space-6);">
+          <div class="card-header"><h2 id="copt-title" data-i18n="optimization.title">AI optimization activity</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="optimize-btn" hidden data-i18n="optimization.runNow">Review now</button></div>
+          <div class="card-body" id="c-opt"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/campaign-details.js"></script>
+</body>
+</html>

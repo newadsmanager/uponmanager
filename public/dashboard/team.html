@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="team.title">Team</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <div class="grid grid-2" style="margin-bottom:var(--space-6);align-items:start">
+        <section class="card " aria-labelledby="members-title">
+          <div class="card-header"><h2 id="members-title" data-i18n="team.members">Members</h2></div>
+          <div class="card-body" id="members"></div>
+        </section>
+          <section class="card" aria-labelledby="invite-title">
+            <div class="card-header"><h2 id="invite-title" data-i18n="team.invite">Invite a member</h2></div>
+            <form class="card-body" id="invite-form" novalidate data-min-role="owner">
+              <p class="muted" id="seats"></p>
+              <div class="field">
+                <label for="inv-email" data-i18n="auth.email">Email</label>
+                <input class="input ltr" id="inv-email" name="email" type="email" required maxlength="254" autocomplete="off">
+                <span class="field-error" id="inv-email-error"></span>
+              </div>
+              <div class="field">
+                <label for="inv-role" data-i18n="team.role">Role</label>
+                <select class="select" id="inv-role" name="role">
+                  <option value="viewer" data-i18n="team.roles.viewer">Viewer</option>
+                  <option value="editor" data-i18n="team.roles.editor">Editor</option>
+                  <option value="admin" data-i18n="team.roles.admin">Admin</option>
+                </select>
+                <span class="hint" data-i18n="team.rolesHelp">Viewer: read only. Editor: creatives, analyses, campaign drafts. Admin: also connections, settings, approvals and billing.</span>
+              </div>
+              <div class="form-actions"><button type="submit" class="btn btn-primary" data-i18n="team.sendInvite">Create invitation</button></div>
+              <div id="invite-result" hidden></div>
+            </form>
+          </section>
+        </div>
+        <section class="card " aria-labelledby="invitations-title">
+          <div class="card-header"><h2 id="invitations-title" data-i18n="team.pending">Pending invitations</h2></div>
+          <div class="card-body" id="invitations"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/team.js"></script>
+</body>
+</html>

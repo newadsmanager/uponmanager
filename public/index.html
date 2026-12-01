@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="landing.title">AI Ads Manager — Autonomous Facebook &amp; Instagram advertising</title>
+  <meta name="description" content="Upload a video, set your budget limits, and let AI plan, publish and optimize Facebook and Instagram campaigns through the official Meta Marketing API.">
+  <link rel="icon" href="./assets/images/favicon.svg" type="image/svg+xml">
+  <script src="./assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="./assets/css/main.css">
+  <link rel="stylesheet" href="./assets/css/components.css">
+  <link rel="stylesheet" href="./assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true">A</span><span data-i18n="common.appName">AI Ads Manager</span></a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="hide-sm" href="#how" data-i18n="landing.navHow">How it works</a>
+        <a class="hide-sm" href="#guardrails" data-i18n="landing.navGuardrails">Spending controls</a>
+        <a class="hide-sm" href="./pricing.html" data-i18n="public.pricing">Pricing</a>
+        <a class="hide-sm" href="./login.html" data-auth="out" data-i18n="common.signIn">Sign in</a>
+        <a class="btn btn-primary btn-sm" href="./register.html" data-auth="out" data-i18n="common.startTrial">Start free trial</a>
+        <a class="btn btn-primary btn-sm" href="./dashboard/dashboard.html" data-auth="in" data-i18n="common.openDashboard" hidden>Open dashboard</a>
+        <button type="button" class="btn btn-ghost btn-sm lang-toggle" data-lang-toggle>العربية</button>
+        <button type="button" class="btn btn-ghost btn-icon" data-theme-toggle data-i18n-attr="aria-label:common.toggleTheme" aria-label="Toggle theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow" data-i18n="landing.eyebrow">Facebook &amp; Instagram advertising, on autopilot</span>
+          <h1 data-i18n="landing.heroTitle">Upload a video. AI runs the campaign.</h1>
+          <p class="lead" data-i18n="landing.heroLead">AI Ads Manager analyses your creative, writes the ad copy, configures audience and budget, publishes through the official Meta Marketing API and keeps optimizing — always inside the spending limits you approve.</p>
+          <div class="row hero-actions" style="margin-top: var(--space-6);">
+            <a class="btn btn-primary btn-lg" href="./register.html" data-i18n="landing.ctaTrial">Start 14-day free trial</a>
+            <a class="btn btn-secondary btn-lg" href="#how" data-i18n="landing.ctaHow">See how it works</a>
+          </div>
+          <p class="subtle" style="margin-top: var(--space-4);" data-i18n="landing.heroNote">No card required for the trial. Results depend on your offer and market; no outcome is guaranteed.</p>
+        </div>
+
+        <div class="flow-card" data-i18n-attr="aria-label:landing.flowLabel" aria-label="Campaign workflow">
+          <div class="flow-step"><span class="num">1</span><div><strong data-i18n="landing.flow1">Connect Meta</strong><span data-i18n="landing.flow1s">Secure OAuth — tokens stay on the server</span></div><span class="badge badge-success" data-i18n="landing.ready">Ready</span></div>
+          <div class="flow-step"><span class="num">2</span><div><strong data-i18n="landing.flow2">Upload creative</strong><span data-i18n="landing.flow2s">Video or image, validated on upload</span></div><span class="badge badge-success" data-i18n="landing.ready">Ready</span></div>
+          <div class="flow-step"><span class="num">3</span><div><strong data-i18n="landing.flow3">Set budget limits</strong><span data-i18n="landing.flow3s">Daily, lifetime and monthly caps</span></div><span class="badge badge-success" data-i18n="landing.ready">Ready</span></div>
+          <div class="flow-step"><span class="num">4</span><div><strong data-i18n="landing.flow4">AI analyses &amp; configures</strong><span data-i18n="landing.flow4s">Objective, audience, copy, placements</span></div><span class="badge" data-i18n="landing.ai">AI</span></div>
+          <div class="flow-step"><span class="num">5</span><div><strong data-i18n="landing.flow5">Publish &amp; optimize</strong><span data-i18n="landing.flow5s">Only when autonomous mode is on</span></div><span class="badge" data-i18n="landing.ai">AI</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="how">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="landing.howEyebrow">How it works</span>
+          <h2 data-i18n="landing.howTitle">From raw footage to a live, monitored campaign</h2>
+          <p class="muted" data-i18n="landing.howLead">Every setting the AI proposes is validated against Meta's API requirements before anything is created. If it isn't confident, it asks you instead of guessing.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">◎</div>
+            <h3 data-i18n="landing.f1">Creative analysis</h3>
+            <p data-i18n="landing.f1d">Hook strength, subject, product, message, call-to-action and visual quality, with concrete suggestions to improve the ad.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">⌖</div>
+            <h3 data-i18n="landing.f2">Campaign configuration</h3>
+            <p data-i18n="landing.f2d">Objective, geographic and age targeting, supported interests, placements, optimization goal, headlines and primary text, as structured, validated JSON.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true">↗</div>
+            <h3 data-i18n="landing.f3">Continuous optimization</h3>
+            <p data-i18n="landing.f3d">CTR, CPC, CPM, cost per result and ROAS are reviewed on a schedule. Budget shifts and pauses happen only within your rules and are logged.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="guardrails">
+      <div class="container">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n="landing.gEyebrow">Spending controls</span>
+          <h2 data-i18n="landing.gTitle">You set the limits. The system can't exceed them.</h2>
+        </div>
+        <div class="guardrails">
+          <div class="guardrail"><span aria-hidden="true">✓</span><span data-i18n="landing.g1">Nothing is published unless you switch on autonomous publishing and set daily and monthly spending caps.</span></div>
+          <div class="guardrail"><span aria-hidden="true">✓</span><span data-i18n="landing.g2">Limits are enforced in the database and on the server, not just in the browser.</span></div>
+          <div class="guardrail"><span aria-hidden="true">✓</span><span data-i18n="landing.g3">Maximum budget increase per adjustment, minimum data before changes and cool-down periods.</span></div>
+          <div class="guardrail"><span aria-hidden="true">✓</span><span data-i18n="landing.g4">Every automatic change is written to an audit log you can review.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" style="padding-top:0;">
+      <div class="container">
+        <div class="cta-band">
+          <h2 data-i18n="landing.ctaBand">Ready to put your ads on autopilot?</h2>
+          <a class="btn btn-primary btn-lg" href="./register.html" data-i18n="landing.ctaBandBtn">Create your account</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© <span data-year></span> <span data-i18n="common.rights">AI Ads Manager</span></span>
+      <nav aria-label="Legal">
+        <a href="./features.html" data-i18n="public.features">Features</a>
+        <a href="./pricing.html" data-i18n="public.pricing">Pricing</a>
+        <a href="./about.html" data-i18n="public.about">About</a>
+        <a href="./contact.html" data-i18n="public.contact">Contact</a>
+        <a href="./privacy.html" data-i18n="common.privacy">Privacy policy</a>
+        <a href="./terms.html" data-i18n="common.terms">Terms of service</a>
+        <a href="./data-deletion.html" data-i18n="common.dataDeletion">Data deletion</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="./assets/js/pages/landing.js"></script>
+</body>
+</html>

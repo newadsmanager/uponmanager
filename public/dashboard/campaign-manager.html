@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="campaign.managerTitle">Campaigns</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <div class="page-intro row-between">
+          <p data-i18n="campaign.managerLead">Every campaign the AI created for you.</p>
+          <a class="btn btn-primary" href="/dashboard/campaign-create.html" data-i18n="campaign.newCampaign">New campaign</a>
+        </div>
+        <div class="row" style="margin-bottom: var(--space-4);">
+          <label class="row subtle" for="status-filter"><span data-i18n="campaign.colStatus">Status</span>
+            <select class="select" id="status-filter" style="width:auto;min-height:34px;"></select>
+          </label>
+        </div>
+        <section class="card"><div class="table-wrap" id="campaigns"></div></section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/campaign-manager.js"></script>
+</body>
+</html>

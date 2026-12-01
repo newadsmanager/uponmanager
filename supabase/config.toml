@@ -1,0 +1,43 @@
+# Supabase CLI configuration — used by the GitHub Actions deploy workflow.
+# (The Supabase CLI itself is not run on macOS Big Sur; see docs/SETUP-BIG-SUR.md.)
+
+project_id = "ai-ads-manager"
+
+# All functions authenticate the caller inside the function (requireUser),
+# because the Meta OAuth redirect cannot carry a Supabase JWT and the new
+# Supabase API keys are not legacy JWTs.
+[functions.meta-oauth]
+verify_jwt = false
+
+[functions.meta-accounts]
+verify_jwt = false
+
+[functions.ai-analysis]
+verify_jwt = false
+
+[functions.meta-campaigns]
+verify_jwt = false
+
+[functions.meta-insights]
+verify_jwt = false
+
+[functions.ai-optimization]
+verify_jwt = false
+
+[functions.meta-webhooks]
+verify_jwt = false
+
+[functions.billing]
+verify_jwt = false
+
+[functions.billing-webhooks]
+verify_jwt = false
+
+[functions.team]
+verify_jwt = false
+
+[functions.admin]
+verify_jwt = false
+
+[functions.contact]
+verify_jwt = false

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="profile.title">Profile &amp; security</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <div class="grid grid-2">
+          <section class="card" aria-labelledby="personal-title">
+            <div class="card-header"><h2 id="personal-title" data-i18n="profile.personal">Personal details</h2></div>
+            <form class="card-body" id="profile-form" novalidate>
+              <div class="field">
+                <label for="full_name" data-i18n="profile.fullName">Full name</label>
+                <input class="input" id="full_name" name="full_name" type="text" autocomplete="name" required minlength="2" maxlength="120">
+                <span class="field-error" id="full_name-error"></span>
+              </div>
+              <div class="field">
+                <label for="email" data-i18n="profile.email">Email</label>
+                <input class="input" id="email" type="email" disabled aria-describedby="email-hint">
+                <span class="hint" id="email-hint" data-i18n="profile.emailHint">Contact support to change your sign-in email.</span>
+              </div>
+              <div class="field">
+                <label for="locale" data-i18n="profile.language">Language</label>
+                <select class="select" id="locale" name="locale">
+                  <option value="en" lang="en">English</option>
+                  <option value="ar" lang="ar">العربية</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="timezone" data-i18n="profile.timezone">Time zone</label>
+                <select class="select ltr" id="timezone" name="timezone"></select>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary" data-i18n="common.save">Save changes</button>
+              </div>
+            </form>
+          </section>
+
+          <div class="grid" style="align-content:start;">
+            <section class="card" aria-labelledby="password-title">
+              <div class="card-header"><h2 id="password-title" data-i18n="profile.password">Change password</h2></div>
+              <form class="card-body" id="password-form" novalidate>
+                <div class="field">
+                  <label for="password" data-i18n="auth.newPassword">New password</label>
+                  <input class="input" id="password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128" aria-describedby="password-hint">
+                  <span class="hint" id="password-hint" data-i18n="auth.passwordHint">At least 10 characters with upper-case, lower-case and a number.</span>
+                  <span class="field-error" id="password-error"></span>
+                </div>
+                <div class="field">
+                  <label for="password_confirm" data-i18n="auth.confirmPassword">Confirm new password</label>
+                  <input class="input" id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" required maxlength="128">
+                  <span class="field-error" id="password_confirm-error"></span>
+                </div>
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-primary" data-i18n="auth.updatePassword">Update password</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="card" aria-labelledby="sessions-title">
+              <div class="card-header"><h2 id="sessions-title" data-i18n="profile.sessions">Sessions</h2></div>
+              <div class="card-body">
+                <p class="muted" data-i18n="profile.signOutAllHelp">Ends every session, including this one.</p>
+                <button type="button" class="btn btn-danger" id="sign-out-all" data-i18n="profile.signOutAll">Sign out of all devices</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/profile.js"></script>
+</body>
+</html>

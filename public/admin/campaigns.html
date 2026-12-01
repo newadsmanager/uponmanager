@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="admin.campaignsTitle">Campaigns</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <section class="card" aria-labelledby="t-title">
+          <div class="card-header"><h2 id="t-title" data-i18n="admin.campaignsTitle">Campaigns</h2></div>
+          <div class="card-body">
+            <form class="search-row" id="filters" role="search"><input class="input" type="search" name="q" data-i18n-attr="placeholder:admin.search;aria-label:admin.search" placeholder="Search" aria-label="Search">
+              <select class="select" name="status" data-i18n-attr="aria-label:admin.colStatus" aria-label="Status">
+                <option value="" data-i18n="admin.allStatuses">All statuses</option>
+                <option value="draft">draft</option><option value="validating">validating</option><option value="ready">ready</option><option value="publishing">publishing</option><option value="in_review">in_review</option><option value="active">active</option><option value="paused">paused</option><option value="rejected">rejected</option><option value="completed">completed</option><option value="error">error</option>
+              </select></form>
+            <div id="table"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/admin-campaigns.js"></script>
+</body>
+</html>

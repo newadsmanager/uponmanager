@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="settings.title">Automation &amp; business</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <div class="page-intro">
+          <p data-i18n="settings.lead">Tell the AI about your business and set the limits it must work within. Limits are enforced on the server and in the database.</p>
+        </div>
+
+        <!-- Business profile -->
+        <section class="card" id="business" aria-labelledby="business-title" style="margin-bottom: var(--space-8);">
+          <div class="card-header"><h2 id="business-title" data-i18n="settings.business">Business profile</h2></div>
+          <form class="card-body" id="business-form" novalidate data-min-role="admin">
+            <div class="form-grid">
+              <div class="field">
+                <label for="name" data-i18n="settings.businessName">Business name</label>
+                <input class="input" id="name" name="name" type="text" required minlength="1" maxlength="120">
+                <span class="field-error" id="name-error"></span>
+              </div>
+              <div class="field">
+                <label for="category" data-i18n="settings.category">Business category</label>
+                <input class="input" id="category" name="category" type="text" maxlength="80" data-i18n-attr="placeholder:settings.categoryPh">
+                <span class="field-error" id="category-error"></span>
+              </div>
+              <div class="field">
+                <label for="website" data-i18n="settings.website">Website</label>
+                <input class="input" id="website" name="website" type="url" maxlength="300" pattern="https?://.+" data-pattern-key="settings.websiteHint" placeholder="https://" aria-describedby="website-hint">
+                <span class="hint" id="website-hint" data-i18n="settings.websiteHint">Must start with https://</span>
+                <span class="field-error" id="website-error"></span>
+              </div>
+              <div class="field">
+                <label for="default_currency" data-i18n="settings.currency">Default currency</label>
+                <input class="input ltr" id="default_currency" name="default_currency" type="text" required minlength="3" maxlength="3" pattern="[A-Za-z]{3}" data-pattern-key="settings.currencyHint" aria-describedby="currency-hint" autocapitalize="characters">
+                <span class="hint" id="currency-hint" data-i18n="settings.currencyHint">Three-letter code, e.g. USD, IQD, AED</span>
+                <span class="field-error" id="default_currency-error"></span>
+              </div>
+              <div class="field">
+                <label for="country_code" data-i18n="settings.country">Country</label>
+                <input class="input ltr" id="country_code" name="country_code" type="text" minlength="2" maxlength="2" pattern="[A-Za-z]{2}" data-pattern-key="settings.countryHint" aria-describedby="country-hint" autocapitalize="characters">
+                <span class="hint" id="country-hint" data-i18n="settings.countryHint">Two-letter code, e.g. IQ, AE, US</span>
+                <span class="field-error" id="country_code-error"></span>
+              </div>
+              <div class="field">
+                <label for="city" data-i18n="settings.city">City</label>
+                <input class="input" id="city" name="city" type="text" maxlength="120">
+                <span class="field-error" id="city-error"></span>
+              </div>
+              <div class="field span-2">
+                <label for="description" data-i18n="settings.description">What do you sell?</label>
+                <textarea class="textarea" id="description" name="description" maxlength="2000"></textarea>
+                <span class="field-error" id="description-error"></span>
+              </div>
+              <div class="field span-2">
+                <label for="target_customers" data-i18n="settings.targetCustomers">Who are your customers?</label>
+                <textarea class="textarea" id="target_customers" name="target_customers" maxlength="1000" data-i18n-attr="placeholder:settings.targetPh"></textarea>
+                <span class="field-error" id="target_customers-error"></span>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" data-i18n="common.save">Save changes</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Automation & limits -->
+        <section class="card" id="automation" aria-labelledby="automation-title">
+          <div class="card-header"><h2 id="automation-title" data-i18n="settings.automation">Automation &amp; spending limits</h2></div>
+          <form class="card-body" id="rules-form" novalidate data-min-role="admin">
+            <p class="muted" id="currency-note"></p>
+
+            <div class="switch-row">
+              <div class="text"><strong data-i18n="settings.publishing">Autonomous publishing</strong><span data-i18n="settings.publishingHelp">Allow the AI to publish campaigns without asking you first. Requires daily and monthly caps.</span></div>
+              <label class="switch"><input type="checkbox" id="autonomous_publishing_enabled" name="autonomous_publishing_enabled" data-i18n-attr="aria-label:settings.publishing"><span class="track"></span></label>
+            </div>
+            <div class="switch-row">
+              <div class="text"><strong data-i18n="settings.optimization">Autonomous optimization</strong><span data-i18n="settings.optimizationHelp">Allow the AI to adjust budgets and pause poor performers within the rules below.</span></div>
+              <label class="switch"><input type="checkbox" id="autonomous_optimization_enabled" name="autonomous_optimization_enabled" data-i18n-attr="aria-label:settings.optimization"><span class="track"></span></label>
+            </div>
+
+            <div class="form-grid" style="margin-top: var(--space-5);">
+              <div class="field">
+                <label for="max_daily" data-i18n="settings.maxDaily">Maximum daily budget</label>
+                <div class="input-group"><span class="addon ltr" data-currency></span><input class="input" id="max_daily" name="max_daily" type="number" inputmode="decimal" min="1" step="0.01" max="10000000"></div>
+                <span class="field-error" id="max_daily-error"></span>
+              </div>
+              <div class="field">
+                <label for="max_monthly" data-i18n="settings.maxMonthly">Maximum total spend per month</label>
+                <div class="input-group"><span class="addon ltr" data-currency></span><input class="input" id="max_monthly" name="max_monthly" type="number" inputmode="decimal" min="1" step="0.01" max="100000000"></div>
+                <span class="field-error" id="max_monthly-error"></span>
+              </div>
+              <div class="field">
+                <label for="max_lifetime" data-i18n="settings.maxLifetime">Maximum lifetime budget per campaign</label>
+                <div class="input-group"><span class="addon ltr" data-currency></span><input class="input" id="max_lifetime" name="max_lifetime" type="number" inputmode="decimal" min="1" step="0.01" max="100000000"></div>
+                <span class="field-error" id="max_lifetime-error"></span>
+              </div>
+              <div class="field">
+                <label for="max_budget_increase_pct" data-i18n="settings.maxIncrease">Maximum budget increase per adjustment (%)</label>
+                <input class="input" id="max_budget_increase_pct" name="max_budget_increase_pct" type="number" min="0" max="100" step="1" required>
+                <span class="field-error" id="max_budget_increase_pct-error"></span>
+              </div>
+              <div class="field">
+                <label for="min_impressions_before_change" data-i18n="settings.minImpressions">Minimum impressions before any change</label>
+                <input class="input" id="min_impressions_before_change" name="min_impressions_before_change" type="number" min="0" max="10000000" step="1" required>
+                <span class="field-error" id="min_impressions_before_change-error"></span>
+              </div>
+              <div class="field">
+                <label for="min_days_before_change" data-i18n="settings.minDays">Minimum days running before any change</label>
+                <input class="input" id="min_days_before_change" name="min_days_before_change" type="number" min="0" max="60" step="1" required>
+                <span class="field-error" id="min_days_before_change-error"></span>
+              </div>
+              <div class="field">
+                <label for="min_hours_between_changes" data-i18n="settings.minHours">Minimum hours between changes</label>
+                <input class="input" id="min_hours_between_changes" name="min_hours_between_changes" type="number" min="1" max="720" step="1" required>
+                <span class="field-error" id="min_hours_between_changes-error"></span>
+              </div>
+              <div class="field">
+                <label for="pause_ctr"><span data-i18n="settings.pauseCtr">Pause an ad if CTR falls below (%)</span> <span class="subtle" data-i18n="settings.optional">Optional</span></label>
+                <input class="input" id="pause_ctr" name="pause_ctr" type="number" min="0" max="100" step="0.01">
+                <span class="field-error" id="pause_ctr-error"></span>
+              </div>
+              <div class="field">
+                <label for="pause_cpr"><span data-i18n="settings.pauseCpr">Pause if cost per result rises above</span> <span class="subtle" data-i18n="settings.optional">Optional</span></label>
+                <div class="input-group"><span class="addon ltr" data-currency></span><input class="input" id="pause_cpr" name="pause_cpr" type="number" inputmode="decimal" min="0.01" step="0.01"></div>
+                <span class="field-error" id="pause_cpr-error"></span>
+              </div>
+            </div>
+
+            <div id="ack-wrap" class="alert alert-warning" hidden>
+              <label class="checkbox">
+                <input type="checkbox" id="ack" name="ack">
+                <span data-i18n="settings.ack">I understand the AI will spend real money from my ad account within these limits, and that results are not guaranteed.</span>
+              </label>
+            </div>
+            <span class="field-error" id="ack-error"></span>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" data-i18n="common.save">Save changes</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/settings.js"></script>
+</body>
+</html>

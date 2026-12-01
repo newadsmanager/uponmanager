@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="admin.auditTitle">Audit logs</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <section class="card" aria-labelledby="t-title">
+          <div class="card-header"><h2 id="t-title" data-i18n="admin.auditTitle">Audit logs</h2></div>
+          <div class="card-body">
+            <form class="search-row" id="filters" role="search"><input class="input" type="search" name="action" data-i18n-attr="placeholder:admin.actionFilter;aria-label:admin.actionFilter" placeholder="Action starts with…" aria-label="Action">
+              <select class="select" name="actor" data-i18n-attr="aria-label:admin.colActor" aria-label="Actor">
+                <option value="" data-i18n="admin.allActors">All actors</option>
+                <option value="user">user</option><option value="admin">admin</option><option value="system">system</option><option value="ai">ai</option>
+              </select>
+              <input class="input" type="date" name="from" data-i18n-attr="aria-label:admin.from" aria-label="From">
+              <input class="input" type="date" name="to" data-i18n-attr="aria-label:admin.to" aria-label="To"></form>
+            <div id="table"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/admin-audit-logs.js"></script>
+</body>
+</html>

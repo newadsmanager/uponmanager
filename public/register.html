@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="auth.registerTitle">Create account</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="./assets/images/favicon.svg" type="image/svg+xml">
+  <script src="./assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="./assets/css/main.css">
+  <link rel="stylesheet" href="./assets/css/components.css">
+  <link rel="stylesheet" href="./assets/css/responsive.css">
+</head>
+<body class="auth-page">
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <header class="site-header">
+    <div class="container">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span><span data-i18n="common.appName">AI Ads Manager</span></a>
+      <nav class="site-nav" aria-label="Primary">
+        <a class="btn btn-ghost btn-sm" href="./login.html" data-i18n="common.signIn">Sign in</a>
+        <button type="button" class="btn btn-ghost btn-sm lang-toggle" data-lang-toggle>العربية</button>
+        <button type="button" class="btn btn-ghost btn-icon" data-theme-toggle data-i18n-attr="aria-label:common.toggleTheme" aria-label="Toggle theme"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-main" id="main">
+    <div class="auth-card register-card">
+      <div id="register-view">
+        <div class="register-badge"><span aria-hidden="true">✦</span><span>14-day free trial</span></div>
+        <h1 data-i18n="auth.registerTitle">Start your free trial</h1>
+        <p class="muted" data-i18n="auth.registerLead">14 days, no card required.</p>
+        <div id="form-alert" class="alert alert-danger" role="alert" hidden></div>
+        <form id="register-form" novalidate>
+        <div class="field">
+          <label for="full_name" data-i18n="auth.fullName">Your name</label>
+          <input class="input" id="full_name" name="full_name" type="text" autocomplete="name" required minlength="2" maxlength="120">
+          <span class="field-error" id="full_name-error"></span>
+        </div>
+        <div class="field">
+          <label for="business_name" data-i18n="auth.businessName">Business name</label>
+          <input class="input" id="business_name" name="business_name" type="text" autocomplete="organization" required minlength="2" maxlength="120">
+          <span class="field-error" id="business_name-error"></span>
+        </div>
+        <div class="field">
+          <label for="email" data-i18n="auth.workEmail">Work email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" required maxlength="254">
+          <span class="field-error" id="email-error"></span>
+        </div>
+        <div class="field">
+          <label for="password" data-i18n="auth.password">Password</label>
+          <input class="input" id="password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128" aria-describedby="password-hint">
+          <span class="hint" id="password-hint" data-i18n="auth.passwordHint">At least 10 characters with upper-case, lower-case and a number.</span>
+          <span class="field-error" id="password-error"></span>
+        </div>
+          <label class="checkbox field">
+            <input type="checkbox" id="terms" name="terms" required>
+            <span><span data-i18n="auth.agreePrefix">I agree to the</span> <a href="./terms.html" target="_blank" rel="noopener" data-i18n="common.terms">Terms of Service</a> <span data-i18n="auth.and">and</span> <a href="./privacy.html" target="_blank" rel="noopener" data-i18n="common.privacy">Privacy Policy</a>.</span>
+          </label>
+          <span class="field-error" id="terms-error"></span>
+          <button type="submit" class="btn btn-primary btn-block btn-lg" data-i18n="common.createAccount">Create account</button>
+        </form>
+        <p class="switch"><span data-i18n="auth.haveAccount">Already have an account?</span> <a href="./login.html" data-i18n="common.signIn">Sign in</a></p>
+      </div>
+      <div id="confirm-view" hidden>
+        <h1 data-i18n="auth.checkInbox">Check your inbox</h1>
+        <p class="muted" id="confirm-text"></p>
+        <a class="btn btn-secondary btn-block" href="./login.html" data-i18n="auth.goToSignIn">Go to sign in</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <span>© <span data-year></span> <span data-i18n="common.rights">AI Ads Manager</span></span>
+      <nav aria-label="Legal">
+        <a href="./privacy.html" data-i18n="common.privacy">Privacy policy</a>
+        <a href="./terms.html" data-i18n="common.terms">Terms of service</a>
+        <a href="./data-deletion.html" data-i18n="common.dataDeletion">Data deletion</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="./assets/js/pages/register.js"></script>
+</body>
+</html>

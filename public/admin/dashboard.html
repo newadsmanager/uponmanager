@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="admin.title">Admin console</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <div class="page-intro"><p data-i18n="admin.lead">Platform overview. Visible only to administrators.</p></div>
+        <section class="stats" id="stats"></section>
+        <div class="grid">
+          <section class="card" aria-labelledby="users-title">
+            <div class="card-header"><h2 id="users-title" data-i18n="admin.recentUsers">Recent users</h2></div>
+            <div class="table-wrap" id="users"></div>
+          </section>
+          <section class="card" aria-labelledby="messages-title" id="messages-card">
+            <div class="card-header"><h2 id="messages-title" data-i18n="admin.messages">Contact messages</h2>
+              <label class="check-row"><input type="checkbox" id="show-handled"> <span data-i18n="admin.showHandled">Show handled</span></label></div>
+            <div class="card-body" id="messages"></div>
+          </section>
+          <section class="card" aria-labelledby="audit-title">
+            <div class="card-header"><h2 id="audit-title" data-i18n="admin.auditLog">Recent audit log</h2><a class="btn btn-ghost btn-sm" href="/admin/audit-logs.html" data-i18n="admin.viewAll">View all</a></div>
+            <div class="table-wrap" id="audit"></div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/admin-dashboard.js"></script>
+</body>
+</html>

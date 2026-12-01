@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="wizard.title">Create campaign</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <ol class="stepper" id="stepper">
+          <li data-step="1"><span data-i18n="wizard.steps.creative">Creative</span></li>
+          <li data-step="2"><span data-i18n="wizard.steps.goal">Goal &amp; budget</span></li>
+          <li data-step="3"><span data-i18n="wizard.steps.plan">AI plan</span></li>
+          <li data-step="4"><span data-i18n="wizard.steps.launch">Launch</span></li>
+        </ol>
+
+        <div id="sim-note" class="alert alert-sim" role="status" style="margin-bottom: var(--space-5);" hidden><p data-i18n="wizard.simNote">Simulation mode.</p></div>
+
+        <!-- Step 1: creative + analysis -->
+        <section class="card wizard-panel" data-panel="1" aria-labelledby="s1-title">
+          <div class="card-header"><h2 id="s1-title" data-i18n="wizard.steps.creative">Creative</h2></div>
+          <div class="card-body">
+            <p class="muted" data-i18n="wizard.step1Lead">Pick the video or image to advertise.</p>
+            <div id="creative-picker"></div>
+            <div id="analysis-box" style="margin-top: var(--space-6);"></div>
+            <div class="wizard-nav">
+              <a class="btn btn-ghost" href="/dashboard/campaign-manager.html" data-i18n="common.cancel">Cancel</a>
+              <button type="button" class="btn btn-primary" id="to-step-2" disabled data-i18n="wizard.next">Continue</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Step 2: goal & budget -->
+        <section class="card wizard-panel" data-panel="2" aria-labelledby="s2-title" hidden>
+          <div class="card-header"><h2 id="s2-title" data-i18n="wizard.steps.goal">Goal &amp; budget</h2></div>
+          <form class="card-body" id="goal-form" novalidate data-min-role="editor">
+            <fieldset style="border:0;padding:0;margin:0 0 var(--space-5);">
+              <legend class="label" style="margin-bottom:var(--space-3);" data-i18n="wizard.goal">What do you want?</legend>
+              <div class="choice-row">
+                <label class="choice"><input type="radio" name="goal" value="traffic" checked><span><strong data-i18n="wizard.goalTraffic">Website visits</strong><span data-i18n="wizard.goalTrafficHelp"></span></span></label>
+                <label class="choice"><input type="radio" name="goal" value="awareness"><span><strong data-i18n="wizard.goalAwareness">Reach &amp; awareness</strong><span data-i18n="wizard.goalAwarenessHelp"></span></span></label>
+              </div>
+            </fieldset>
+            <div class="form-grid">
+              <div class="field span-2">
+                <label for="destination_url" data-i18n="wizard.destination">Destination URL</label>
+                <input class="input" id="destination_url" name="destination_url" type="url" required maxlength="500" pattern="https://.+" data-pattern-key="wizard.err.destination_url_invalid" placeholder="https://" aria-describedby="destination_url-hint">
+                <span class="hint" id="destination_url-hint" data-i18n="wizard.destinationHint"></span>
+                <span class="field-error" id="destination_url-error"></span>
+              </div>
+              <div class="field">
+                <label for="countries" data-i18n="wizard.countries">Countries</label>
+                <input class="input ltr" id="countries" name="countries" type="text" required maxlength="20" autocapitalize="characters" aria-describedby="countries-hint">
+                <span class="hint" id="countries-hint" data-i18n="wizard.countriesHint"></span>
+                <span class="field-error" id="countries-error"></span>
+              </div>
+              <div class="field">
+                <label for="city" data-i18n="wizard.city">City (optional)</label>
+                <input class="input" id="city" name="city" type="text" maxlength="80" aria-describedby="city-hint">
+                <span class="hint" id="city-hint" data-i18n="wizard.cityHint"></span>
+                <span class="field-error" id="city-error"></span>
+              </div>
+              <div class="field">
+                <label for="age_min" data-i18n="wizard.ageMin">Minimum age (optional)</label>
+                <input class="input" id="age_min" name="age_min" type="number" min="18" max="65" step="1" aria-describedby="age-hint">
+                <span class="field-error" id="age_min-error"></span>
+              </div>
+              <div class="field">
+                <label for="age_max" data-i18n="wizard.ageMax">Maximum age (optional)</label>
+                <input class="input" id="age_max" name="age_max" type="number" min="18" max="65" step="1" aria-describedby="age-hint">
+                <span class="hint" id="age-hint" data-i18n="wizard.ageHint"></span>
+                <span class="field-error" id="age_max-error"></span>
+              </div>
+              <div class="field">
+                <label for="max_daily_budget" data-i18n="wizard.maxDaily">Maximum daily budget</label>
+                <div class="input-group"><span class="addon ltr" data-currency></span><input class="input" id="max_daily_budget" name="max_daily_budget" type="number" inputmode="decimal" min="1" step="0.01" required></div>
+                <span class="field-error" id="max_daily_budget-error"></span>
+              </div>
+              <div class="field">
+                <label for="duration_days" data-i18n="wizard.duration">Duration (days)</label>
+                <input class="input" id="duration_days" name="duration_days" type="number" min="1" max="90" step="1" required value="7">
+                <span class="field-error" id="duration_days-error"></span>
+              </div>
+              <div class="field">
+                <label for="ad_language" data-i18n="wizard.adLanguage">Ad language</label>
+                <select class="select" id="ad_language" name="ad_language">
+                  <option value="ar" lang="ar">العربية</option>
+                  <option value="en" lang="en">English</option>
+                </select>
+              </div>
+              <div class="field span-2">
+                <label for="notes" data-i18n="wizard.notes">Anything the AI should know? (optional)</label>
+                <textarea class="textarea" id="notes" name="notes" maxlength="1000" data-i18n-attr="placeholder:wizard.notesPh"></textarea>
+                <span class="field-error" id="notes-error"></span>
+              </div>
+            </div>
+            <div class="alert alert-info" id="caps-box"><p id="caps-text"></p></div>
+            <p class="subtle" id="total-cost" style="margin-top:var(--space-3);"></p>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-ghost" data-back="1" data-i18n="wizard.back">Back</button>
+              <button type="submit" class="btn btn-primary" id="generate-btn" data-i18n="wizard.generate">Generate AI plan</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Step 3: AI plan -->
+        <section class="card wizard-panel" data-panel="3" aria-labelledby="s3-title" hidden>
+          <div class="card-header"><h2 id="s3-title" data-i18n="wizard.planTitle">Review the AI plan</h2><span id="plan-badges"></span></div>
+          <div class="card-body" id="plan"></div>
+        </section>
+
+        <!-- Step 4: launch -->
+        <section class="card wizard-panel" data-panel="4" aria-labelledby="s4-title" hidden>
+          <div class="card-header"><h2 id="s4-title" data-i18n="wizard.steps.launch">Launch</h2></div>
+          <form class="card-body" id="launch-form" novalidate data-min-role="editor">
+            <div id="launch-fields"></div>
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-ghost" data-back="3" data-i18n="wizard.back">Back</button>
+              <button type="submit" class="btn btn-primary" id="create-btn" data-i18n="wizard.create">Create campaign</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/campaign-create.js"></script>
+</body>
+</html>

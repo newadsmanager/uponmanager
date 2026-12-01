@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="admin.subsTitle">Subscriptions</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <section class="card mb-6" aria-labelledby="pending-title">
+          <div class="card-header"><h2 id="pending-title" data-i18n="admin.pendingTransfers">Bank transfers awaiting confirmation</h2></div>
+          <div class="card-body" id="pending"></div>
+        </section>
+        <section class="card mb-6" aria-labelledby="subs-title">
+          <div class="card-header"><h2 id="subs-title" data-i18n="admin.subsTitle">Subscriptions</h2></div>
+          <div class="card-body">
+            <form class="search-row" id="filters" role="search"><input class="input" type="search" name="q" data-i18n-attr="placeholder:admin.search;aria-label:admin.search" placeholder="Search" aria-label="Search">
+              <select class="select" name="status" data-i18n-attr="aria-label:admin.colStatus" aria-label="Status">
+                <option value="" data-i18n="admin.allStatuses">All statuses</option>
+                <option value="trialing" data-i18n="admin.subStatus.trialing">trialing</option><option value="active" data-i18n="admin.subStatus.active">active</option><option value="past_due" data-i18n="admin.subStatus.past_due">past_due</option>
+                <option value="canceled" data-i18n="admin.subStatus.canceled">canceled</option><option value="expired" data-i18n="admin.subStatus.expired">expired</option>
+              </select>
+            </form>
+            <div id="table"></div>
+          </div>
+        </section>
+        <section class="card " aria-labelledby="orders-title">
+          <div class="card-header"><h2 id="orders-title" data-i18n="admin.recentOrders">Recent payment orders</h2></div>
+          <div class="card-body" id="orders"></div>
+        </section>
+        <dialog class="dialog" id="sub-dialog">
+          <form method="dialog" id="sub-form">
+            <div class="dialog-body">
+              <h2 id="sub-dialog-title" data-i18n="admin.editSubscription">Change subscription</h2>
+              <p class="muted" id="sub-business"></p>
+              <div class="field"><label for="s-plan" data-i18n="admin.colPlan">Plan</label>
+                <select class="select" id="s-plan" name="plan">
+                  <option value="trial" data-i18n="plans.trial">Free trial</option><option value="starter" data-i18n="plans.starter">Starter</option>
+                  <option value="professional" data-i18n="plans.professional">Professional</option><option value="business" data-i18n="plans.business">Business</option>
+                  <option value="agency" data-i18n="plans.agency">Agency</option></select></div>
+              <div class="field"><label for="s-status" data-i18n="admin.colStatus">Status</label>
+                <select class="select" id="s-status" name="status">
+                  <option value="trialing" data-i18n="admin.subStatus.trialing">trialing</option><option value="active" data-i18n="admin.subStatus.active">active</option><option value="past_due" data-i18n="admin.subStatus.past_due">past_due</option>
+                  <option value="canceled" data-i18n="admin.subStatus.canceled">canceled</option><option value="expired" data-i18n="admin.subStatus.expired">expired</option></select></div>
+              <div class="field"><label for="s-end" data-i18n="admin.periodEnd">Ends on</label>
+                <input class="input" id="s-end" name="period_end" type="date"></div>
+              <p class="hint" data-i18n="admin.subscriptionHint">Manual changes are recorded in the audit log.</p>
+            </div>
+            <div class="dialog-actions">
+              <button type="button" class="btn btn-ghost" value="cancel" data-close data-i18n="common.cancel">Cancel</button>
+              <button type="submit" class="btn btn-primary" value="save" data-i18n="common.save">Save changes</button>
+            </div>
+          </form>
+        </dialog>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/admin-subscriptions.js"></script>
+</body>
+</html>

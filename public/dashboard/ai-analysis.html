@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="analysis.title">AI analysis</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <script src="../assets/js/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/dashboard.css">
+  <link rel="stylesheet" href="../assets/css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main" data-i18n="common.skip">Skip to content</a>
+  <div class="app" id="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+      <main class="content" id="main" tabindex="-1">
+        <div class="page-intro"><p data-i18n="analysis.lead">Let AI review a creative before you advertise it.</p></div>
+        <div class="grid grid-main-side" style="grid-template-columns: minmax(0,1fr) minmax(0,1.4fr);">
+          <section class="card" aria-labelledby="pick-title">
+            <div class="card-header"><h2 id="pick-title" data-i18n="analysis.pickCreative">Choose a creative</h2></div>
+            <div class="card-body" id="creatives"></div>
+          </section>
+          <section class="card" aria-labelledby="report-title" aria-live="polite">
+            <div class="card-header">
+              <h2 id="report-title" data-i18n="analysis.report">Analysis report</h2>
+              <button type="button" class="btn btn-primary btn-sm" id="analyze-btn" disabled data-i18n="analysis.analyze">Analyze with AI</button>
+            </div>
+            <div class="card-body" id="report"></div>
+            <div class="card-footer" id="report-footer" hidden>
+              <a class="btn btn-secondary" id="create-link" href="/dashboard/campaign-create.html" data-i18n="analysis.createCampaign">Create a campaign with this creative</a>
+            </div>
+          </section>
+        </div>
+        <section class="card" aria-labelledby="history-title" style="margin-top: var(--space-6);">
+          <div class="card-header"><h2 id="history-title" data-i18n="analysis.history">Previous analyses</h2></div>
+          <div class="table-wrap" id="history"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script type="module" src="../assets/js/pages/ai-analysis.js"></script>
+</body>
+</html>
