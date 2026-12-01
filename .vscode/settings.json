@@ -12,5 +12,6 @@
   "[sql]": {
     "editor.tabSize": 2
   },
-  "chat.agent.thinking.collapsedTools": "all"
+  "chat.agent.thinking.collapsedTools": "all",
+  "chat.agent.thinkingStyle": "fixedScrolling"
 }
