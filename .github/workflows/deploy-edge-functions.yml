@@ -39,5 +39,20 @@ jobs:
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::SUPABASE_ACCESS_TOKEN secret missing"; exit 1; }
           test -n "$SUPABASE_PROJECT_REF" || { echo "::error::SUPABASE_PROJECT_REF secret missing"; exit 1; }
 
+      - name: Configure production Edge Function secrets
+        env:
+          TOKEN_ENCRYPTION_KEY: ${{ secrets.TOKEN_ENCRYPTION_KEY }}
+        run: |
+          test -n "$TOKEN_ENCRYPTION_KEY" || { echo "::error::TOKEN_ENCRYPTION_KEY secret missing"; exit 1; }
+          cat > /tmp/uponmanager-secrets.env <<EOF
+          APP_URL=https://uponmanager.com
+          ALLOWED_ORIGINS=https://uponmanager.com
+          META_SIMULATION=true
+          META_API_VERSION=v26.0
+          META_REDIRECT_URI=https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/meta-oauth
+          TOKEN_ENCRYPTION_KEY=${TOKEN_ENCRYPTION_KEY}
+          EOF
+          supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" --env-file /tmp/uponmanager-secrets.env
+
       - name: Deploy all functions
         run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF"
