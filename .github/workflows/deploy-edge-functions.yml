@@ -30,10 +30,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
-
       - name: Check secrets are present
         run: |
           test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::SUPABASE_ACCESS_TOKEN secret missing"; exit 1; }
@@ -67,7 +63,7 @@ jobs:
             echo "::warning::META_APP_ID or META_APP_SECRET is missing; deploying in Meta simulation mode."
           fi
 
-          supabase secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" --env-file /tmp/uponmanager-secrets.env
+          npx --yes supabase@latest secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" --env-file /tmp/uponmanager-secrets.env
 
       - name: Deploy all functions
-        run: supabase functions deploy --project-ref "$SUPABASE_PROJECT_REF"
+        run: npx --yes supabase@latest functions deploy --project-ref "$SUPABASE_PROJECT_REF"
