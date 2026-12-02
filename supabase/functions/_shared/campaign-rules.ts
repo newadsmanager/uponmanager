@@ -242,10 +242,8 @@ export function normalizeRecommendation(
   if (rules.max_lifetime_budget_cents && lifetime_budget_cents > rules.max_lifetime_budget_cents) errors.push("lifetime_above_cap");
   if (rules.max_monthly_spend_cents && lifetime_budget_cents > rules.max_monthly_spend_cents) errors.push("lifetime_above_monthly_cap");
 
-  const placementMode = ai.placement_strategy === "advantage_plus" ? "advantage_plus" : "manual";
-  const platforms = ai.placement_strategy === "facebook_only" ? ["facebook"]
-    : ai.placement_strategy === "instagram_only" ? ["instagram"]
-    : ["facebook", "instagram"];
+  const placementMode = "advantage_plus" as const;
+  const platforms: string[] = [];
 
   const text = (v: unknown, max: number) => String(v ?? "").trim().slice(0, max);
   const creative = {

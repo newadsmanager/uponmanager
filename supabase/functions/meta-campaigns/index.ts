@@ -90,9 +90,10 @@ async function create(req: Request, userId: string, businessId: string, body: Re
     if (rec.status !== "validated") throw new HttpError(409, "This recommendation is not validated", "recommendation_not_validated");
 
     const account = await loadOwned("ad_accounts", businessId, body.ad_account_id, "id, meta_ad_account_id, currency, connection_id, account_status, is_selected, is_simulated");
-    const page = await loadOwned("facebook_pages", businessId, body.page_id, "id, meta_page_id, is_selected");
+    const page = await loadOwned("facebook_pages", businessId, body.page_id, "id, meta_page_id, is_selected, connection_id");
     if (!account.is_selected || !page.is_selected) throw new HttpError(409, "Select this ad account and Page first", "not_selected");
     if (account.account_status !== 1) throw new HttpError(409, "Ad account is not active", "ad_account_inactive");
+    if (page.connection_id !== account.connection_id) throw new HttpError(409, "Ad account and Facebook Page must belong to the same Meta connection", "meta_connection_mismatch");
     let igId: string | null = null;
     if (body.instagram_account_id) {
       const ig = await loadOwned("instagram_accounts", businessId, body.instagram_account_id, "id, page_id");

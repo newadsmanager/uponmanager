@@ -316,8 +316,8 @@ async function init(ctx) {
     const box = $('#launch-fields');
     await withSection(box, async () => {
       const [acc, pages, igs] = await Promise.all([
-        supabase.from('ad_accounts').select('id, name, meta_ad_account_id, currency, is_simulated').eq('business_id', businessId).eq('is_selected', true),
-        supabase.from('facebook_pages').select('id, name').eq('business_id', businessId).eq('is_selected', true),
+        supabase.from('ad_accounts').select('id, name, meta_ad_account_id, currency, is_simulated, account_status, connection_id').eq('business_id', businessId).eq('is_selected', true).eq('account_status', 1),
+        supabase.from('facebook_pages').select('id, name, connection_id').eq('business_id', businessId).eq('is_selected', true),
         supabase.from('instagram_accounts').select('id, username, page_id').eq('business_id', businessId),
       ]);
       for (const r of [acc, pages, igs]) if (r.error) throw r.error;
@@ -344,16 +344,32 @@ async function init(ctx) {
           : `<div class="alert alert-info"><p>${escapeHtml(t('wizard.publishOff'))} <a href="/dashboard/settings.html#automation">${escapeHtml(t('nav.settings'))}</a></p></div>`}
         <p>${t('wizard.totalCost', { amount: money(state.recommendation.recommendation.budget.lifetime_budget_cents, state.recommendation.recommendation.budget.currency) })}</p>`;
 
+      const accountSel = $('#ad_account_id');
       const pageSel = $('#page_id');
       const igSel = $('#instagram_account_id');
+
       const fillIg = () => {
         const list = igs.data.filter((i) => i.page_id === pageSel.value);
         igSel.innerHTML = `<option value="">${escapeHtml(t('wizard.instagramNone'))}</option>`
           + list.map((i) => `<option value="${i.id}">@${escapeHtml(i.username || '')}</option>`).join('');
         if (list.length) igSel.value = list[0].id;
       };
+
+      const fillPages = () => {
+        const account = acc.data.find((a) => a.id === accountSel.value);
+        const matchingPages = account
+          ? pages.data.filter((p) => p.connection_id === account.connection_id)
+          : [];
+        pageSel.innerHTML = matchingPages.length
+          ? opt(matchingPages, (p) => p.name)
+          : `<option value="">${escapeHtml(t('wizard.noAccounts'))}</option>`;
+        fillIg();
+        $('#create-btn').disabled = !matchingPages.length;
+      };
+
+      accountSel.addEventListener('change', fillPages);
       pageSel.addEventListener('change', fillIg);
-      fillIg();
+      fillPages();
     });
   }
 

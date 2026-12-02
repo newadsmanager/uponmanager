@@ -754,6 +754,7 @@ export default {
     not_found: 'Not found.',
     internal_error: 'Unexpected server error. Please try again.',
     plan_limit_ad_accounts: 'Your plan allows {n} selected ad account(s). Upgrade to add more.',
+    meta_connection_mismatch: 'The ad account and Facebook Page must belong to the same Meta connection.',
   },
 
   billing: {

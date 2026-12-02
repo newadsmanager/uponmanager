@@ -757,6 +757,7 @@ export default {
     ai_quota: 'رصيد OpenAI أو الحد المسموح غير متاح. تحقق من الفوترة وحدود الاستخدام في حساب OpenAI.',
     ai_auth: 'مفتاح OpenAI غير صالح أو لا يملك الصلاحية المطلوبة.',
     ai_model: 'نموذج OpenAI المُعدّ غير متاح.',
+    meta_connection_mismatch: 'يجب أن ينتمي الحساب الإعلاني وصفحة فيسبوك إلى نفس اتصال Meta.',
   },
 
   billing: {
