@@ -34,7 +34,7 @@ function init(ctx) {
       const url = safeUrl(thumb.get(c.storage_path) || '');
       const preview = url
         ? (c.media_type === 'video'
-          ? `<video src="${escapeHtml(url)}#t=0.1" muted playsinline preload="metadata" aria-label=""></video>`
+          ? `<span class="subtle video-preview-placeholder" data-preview-url="${escapeHtml(url)}" aria-hidden="true">▶</span>`
           : `<img src="${escapeHtml(url)}" alt="" loading="lazy">`)
         : '<span class="subtle" aria-hidden="true">▶</span>';
       return `<label class="pick">
@@ -48,6 +48,11 @@ function init(ctx) {
     const initial = data.find((c) => c.id === preselect) ?? data[0];
     pickerEl.querySelector(`input[value="${initial.id}"]`).checked = true;
     select(initial.id);
+
+    for (const placeholder of pickerEl.querySelectorAll('[data-preview-url]')) {
+      const url = placeholder.dataset.previewUrl;
+      generateVideoPoster(url, placeholder.parentElement);
+    }
   });
 
   pickerEl.addEventListener('change', (e) => { if (e.target.name === 'creative') select(e.target.value); });
@@ -108,6 +113,49 @@ function init(ctx) {
       setLoading(analyzeBtn, false);
     }
   });
+
+  async function generateVideoPoster(url, container) {
+    const video = document.createElement('video');
+    video.crossOrigin = 'anonymous';
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+
+    const timer = setTimeout(() => {
+      container.innerHTML = `<span class="subtle">${escapeHtml(t('creatives.previewUnavailable'))}</span>`;
+    }, 15000);
+
+    const cleanup = () => clearTimeout(timer);
+
+    video.addEventListener('error', () => {
+      cleanup();
+      container.innerHTML = `<span class="subtle">${escapeHtml(t('creatives.previewUnavailable'))}</span>`;
+    }, { once: true });
+
+    video.addEventListener('loadedmetadata', () => {
+      video.currentTime = Math.min(0.1, Math.max(0, (Number.isFinite(video.duration) ? video.duration : 1) / 10));
+    }, { once: true });
+
+    video.addEventListener('seeked', () => {
+      try {
+        const maxSide = 640;
+        const scale = Math.min(1, maxSide / Math.max(video.videoWidth || maxSide, video.videoHeight || maxSide));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round((video.videoWidth || maxSide) * scale));
+        canvas.height = Math.max(1, Math.round((video.videoHeight || maxSide) * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        cleanup();
+        container.innerHTML = `<img src="${escapeHtml(dataUrl)}" alt="" loading="lazy">`;
+      } catch {
+        cleanup();
+        container.innerHTML = `<span class="subtle">${escapeHtml(t('creatives.previewUnavailable'))}</span>`;
+      }
+    }, { once: true });
+
+    video.src = `${url}#t=0.1`;
+  }
 }
 
 // Start the page last, so every constant above is initialized.
