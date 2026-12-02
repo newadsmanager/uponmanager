@@ -14,7 +14,7 @@ import {
   ANALYSIS_SCHEMA, normalizeRecommendation, RECOMMENDATION_SCHEMA, validateWizardInput,
   type AiRecommendation, type RulesRow, type WizardInput,
 } from "../_shared/campaign-rules.ts";
-import { metaForBusiness, resolveCity, resolveInterests } from "../_shared/meta-connection.ts";
+import { metaForBusiness, resolveCities, resolveInterests } from "../_shared/meta-connection.ts";
 
 const BUCKET = "creatives";
 const LANG_NAME: Record<string, string> = { en: "English", ar: "Modern Standard Arabic" };
@@ -30,6 +30,7 @@ serve("ai-analysis", async (req) => {
   if (action === "analyze") return await analyze(req, user.id, business.id, body);
   if (action === "recommend") return await recommend(req, user.id, business.id, body);
   if (action === "translate") return await translateAnalysis(req, user.id, business.id, body);
+  if (action === "locations") return await locations(req, business.id, body);
   throw new HttpError(400, "Unknown action", "validation_error");
 });
 
@@ -163,6 +164,7 @@ async function recommend(req: Request, userId: string, businessId: string, body:
     destination_url: String(raw.destination_url ?? "").trim(),
     country_codes: Array.isArray(raw.country_codes) ? (raw.country_codes as unknown[]).map((c) => String(c).toUpperCase().trim()) : [],
     city: typeof raw.city === "string" && raw.city.trim() ? raw.city.trim() : undefined,
+    cities: Array.isArray(raw.cities) ? (raw.cities as unknown[]).map((c) => String(c).trim()).filter(Boolean).slice(0, 10) : [],
     age_min: Number.isInteger(raw.age_min) ? raw.age_min as number : null,
     age_max: Number.isInteger(raw.age_max) ? raw.age_max as number : null,
     max_daily_budget: Number(raw.max_daily_budget),
@@ -209,9 +211,13 @@ async function recommend(req: Request, userId: string, businessId: string, body:
 
   // Ground the AI in Meta's real catalog (never trust free-text targeting).
   const interests = await resolveInterests(meta.client, Array.isArray(ai.interest_keywords) ? ai.interest_keywords : []);
-  const city = input.city ? await resolveCity(meta.client, input.city, input.country_codes) : null;
+  const selectedCityNames = [...(input.cities ?? []), ...(input.city ? [input.city] : [])]
+    .filter((value, index, all) => all.indexOf(value) === index);
+  const resolvedCities = selectedCityNames.length
+    ? await resolveCities(meta.client, selectedCityNames, input.country_codes)
+    : [];
 
-  const { config, errors, questions } = normalizeRecommendation(ai, input, rules as RulesRow, { interests, city }, cfg.simulated || meta.simulated);
+  const { config, errors, questions } = normalizeRecommendation(ai, input, rules as RulesRow, { interests, cities: resolvedCities }, cfg.simulated || meta.simulated);
   const status = errors.includes("special_category_unsupported") ? "rejected"
     : ai.status === "needs_clarification" || errors.includes("city_not_found") ? "needs_clarification"
     : errors.length ? "rejected"
@@ -273,6 +279,26 @@ async function translateAnalysis(req: Request, userId: string, businessId: strin
   if (upErr) throw upErr;
   await audit({ actorId: userId, actorType: "ai", businessId, action: "ai.analysis_translated", entityType: "ai_analysis", entityId: analysis.id, req, metadata: { target } });
   return json(req, { analysis: saved });
+}
+
+// ---------------------------------------------------------------------------
+// locations
+// ---------------------------------------------------------------------------
+async function locations(req: Request, businessId: string, body: Record<string, unknown>) {
+  const countryCode = typeof body.country_code === "string" ? body.country_code.trim().toUpperCase() : "";
+  const q = typeof body.q === "string" ? body.q.trim().slice(0, 80) : "";
+  if (!/^[A-Z]{2}$/.test(countryCode)) throw new HttpError(400, "Invalid country_code", "validation_error");
+  if (q.length < 2) return json(req, { cities: [] });
+
+  const meta = await metaForBusiness(businessId);
+  const res = await meta.client.get<{ data: { key: string; name: string; type: string; country_code: string }[] }>("search", {
+    type: "adgeolocation", q, location_types: ["city"], country_code: countryCode, limit: 20,
+  });
+  const cities = (res.data ?? [])
+    .filter((item) => item.type === "city" && item.country_code === countryCode)
+    .map((item) => ({ key: String(item.key), name: item.name }))
+    .slice(0, 20);
+  return json(req, { cities });
 }
 
 // ---------------------------------------------------------------------------

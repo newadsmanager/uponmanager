@@ -12,6 +12,7 @@ import {
 
 
 const CTAS = ['LEARN_MORE', 'SHOP_NOW', 'SIGN_UP', 'CONTACT_US', 'ORDER_NOW', 'GET_OFFER', 'SUBSCRIBE', 'APPLY_NOW', 'DOWNLOAD'];
+const COUNTRY_CODES = ['AF','AL','DZ','AR','AU','AT','BH','BD','BE','BO','BR','BG','CA','CL','CN','CO','CR','HR','CY','CZ','DK','EG','EE','FI','FR','DE','GH','GR','HK','HU','IN','ID','IQ','IE','IL','IT','JP','JO','KE','KW','LB','LY','MY','MX','MA','NL','NZ','NG','NO','OM','PK','PS','PE','PH','PL','PT','QA','RO','RU','SA','RS','SG','ZA','KR','ES','SE','CH','SY','TW','TH','TN','TR','AE','UA','GB','US','UY','VN','YE'];
 
 async function init(ctx) {
   const businessId = ctx.business.id;
@@ -130,29 +131,47 @@ async function init(ctx) {
   const cur = rules.currency;
   $$('[data-currency]').forEach((el) => { el.textContent = cur; });
   form.destination_url.value = ctx.business.website?.startsWith('https://') ? ctx.business.website : '';
-  form.countries.value = ctx.business.country_code || '';
-  form.city.value = ctx.business.city || '';
-  form.max_daily_budget.value = rules.max_daily_budget_cents ? (rules.max_daily_budget_cents / 100).toFixed(2) : '';
-  if (rules.max_daily_budget_cents) form.max_daily_budget.max = (rules.max_daily_budget_cents / 100).toFixed(2);
-  form.ad_language.value = getLang();
+  form.countries.innerHTML = COUNTRY_CODES.map((code) => {
+    let name = code;
+    try { name = new Intl.DisplayNames([getLang()], { type: 'region' }).of(code) || code; } catch { /* fallback */ }
+    return `<option value="${code}"${ctx.business.country_code === code ? ' selected' : ''}>${escapeHtml(name)} (${code})</option>`;
+  }).join('');
 
-  $('#caps-text').innerHTML = rules.max_daily_budget_cents && rules.max_monthly_spend_cents
-    ? escapeHtml(t('wizard.caps', {
-      daily: formatMoney(rules.max_daily_budget_cents, cur),
-      monthly: formatMoney(rules.max_monthly_spend_cents, cur),
-      committed: formatMoney(usage?.committed_spend_cents ?? 0, cur),
-    }))
-    : `${escapeHtml(t('wizard.capsMissing'))} <a href="/dashboard/settings.html#automation">${escapeHtml(t('nav.settings'))}</a>`;
+  const citySearch = $('#city-search');
+  let citySearchTimer;
+  const parseCountries = () => [...form.countries.selectedOptions].map((option) => option.value).slice(0, 5);
+  const getSelectedCities = () => [...form.city.selectedOptions].map((option) => option.value);
 
-  const updateTotal = () => {
-    const d = Number(form.max_daily_budget.value);
-    const n = Number(form.duration_days.value);
-    $('#total-cost').innerHTML = d > 0 && n > 0 ? t('wizard.totalCost', { amount: money(Math.round(d * 100) * n, cur) }) : '';
+  const updateLocationControls = () => {
+    const countries = parseCountries();
+    const oneCountry = countries.length === 1;
+    form.city.disabled = !oneCountry;
+    citySearch.disabled = !oneCountry;
+    if (!oneCountry) {
+      form.city.innerHTML = '';
+      citySearch.value = '';
+    }
   };
-  form.addEventListener('input', updateTotal);
-  updateTotal();
 
-  const parseCountries = (v) => v.split(/[\s,،]+/).map((s) => s.trim().toUpperCase()).filter(Boolean);
+  citySearch.addEventListener('input', () => {
+    const countries = parseCountries();
+    if (countries.length !== 1) return;
+    const q = citySearch.value.trim();
+    clearTimeout(citySearchTimer);
+    citySearchTimer = setTimeout(async () => {
+      if (q.length < 2) { form.city.innerHTML = ''; return; }
+      try {
+        const { cities } = await callFunction('ai-analysis', { action: 'locations', country_code: countries[0], q });
+        const selected = new Set(getSelectedCities());
+        form.city.innerHTML = (cities ?? []).map((city) =>
+          `<option value="${escapeHtml(city.name)}" data-key="${escapeHtml(city.key)}"${selected.has(city.name) ? ' selected' : ''}>${escapeHtml(city.name)}</option>`
+        ).join('');
+      } catch (err) { toast(errorMessage(err), 'error', 6000); }
+    }, 350);
+  });
+  form.countries.addEventListener('change', updateLocationControls);
+  updateLocationControls();
+
   const FIELD_FOR = {
     destination_url_invalid: 'destination_url', countries_required: 'countries', too_many_countries: 'countries',
     country_invalid: 'countries', duration_invalid: 'duration_days', budget_invalid: 'max_daily_budget',
@@ -163,7 +182,7 @@ async function init(ctx) {
     e.preventDefault();
     const valid = validateForm(form, {
       countries: (v) => {
-        const list = parseCountries(v);
+        const list = parseCountries();
         if (!list.length) return t('wizard.err.countries_required');
         if (list.length > 5) return t('wizard.err.too_many_countries');
         return list.every((c) => /^[A-Z]{2}$/.test(c)) ? '' : t('wizard.err.country_invalid');
@@ -180,8 +199,8 @@ async function init(ctx) {
     const input = {
       goal: form.goal.value,
       destination_url: form.destination_url.value.trim(),
-      country_codes: parseCountries(form.countries.value),
-      city: form.city.value.trim() || undefined,
+      country_codes: parseCountries(),
+      cities: parseCountries().length === 1 ? getSelectedCities() : [],
       age_min: intVal(form.age_min.value),
       age_max: intVal(form.age_max.value),
       max_daily_budget: Number(form.max_daily_budget.value),

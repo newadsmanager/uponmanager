@@ -140,6 +140,7 @@ export interface WizardInput {
   destination_url: string;
   country_codes: string[];
   city?: string;
+  cities?: string[];
   age_min?: number | null;
   age_max?: number | null;
   max_daily_budget: number; // major units
@@ -196,6 +197,7 @@ export function validateWizardInput(input: WizardInput, rules: RulesRow): string
   if (input.age_max != null && (input.age_max < LIMITS.ageMin || input.age_max > LIMITS.ageMax)) errors.push("age_invalid");
   if (input.age_min != null && input.age_max != null && input.age_min > input.age_max) errors.push("age_invalid");
   if (input.city && input.city.length > 80) errors.push("city_invalid");
+  if (Array.isArray(input.cities) && (input.cities.length > 10 || input.cities.some((city) => city.length > 80))) errors.push("city_invalid");
   if (input.notes && input.notes.length > 1000) errors.push("notes_too_long");
   return [...new Set(errors)];
 }
@@ -208,7 +210,7 @@ export function normalizeRecommendation(
   ai: AiRecommendation,
   input: WizardInput,
   rules: RulesRow,
-  resolved: { interests: { id: string; name: string }[]; city: CampaignConfig["targeting"]["cities"][number] | null },
+  resolved: { interests: { id: string; name: string }[]; cities: CampaignConfig["targeting"]["cities"] },
   simulated: boolean,
 ): { config: CampaignConfig; errors: string[]; questions: string[] } {
   const errors: string[] = [];
@@ -255,7 +257,8 @@ export function normalizeRecommendation(
   };
   if (!creative.primary_text || !creative.headline) errors.push("copy_missing");
 
-  if (input.city && !resolved.city) {
+  const selectedCities = [...(input.cities ?? []), ...(input.city ? [input.city] : [])].filter((value, index, all) => all.indexOf(value) === index);
+  if (selectedCities.length && resolved.cities.length !== selectedCities.length) {
     errors.push("city_not_found");
   }
 
@@ -265,8 +268,8 @@ export function normalizeRecommendation(
     optimization_goal,
     special_ad_category: "none",
     targeting: {
-      countries: resolved.city ? [] : input.country_codes,
-      cities: resolved.city ? [resolved.city] : [],
+      countries: resolved.cities.length ? [] : input.country_codes,
+      cities: resolved.cities,
       age_min,
       age_max,
       genders: ai.gender === "male" ? [1] : ai.gender === "female" ? [2] : [],

@@ -63,3 +63,13 @@ export async function resolveCity(meta: MetaClient, city: string, countries: str
   const hit = hits.find((c) => countries.includes(c.country_code)) ?? (meta.simulated ? hits[0] : undefined);
   return hit ? { key: String(hit.key), name: hit.name, radius: 15, distance_unit: "kilometer" as const } : null;
 }
+
+/** Finds city keys for geo targeting for multiple cities, restricted to the given countries. */
+export async function resolveCities(meta: MetaClient, cities: string[], countries: string[]) {
+  const resolved: { key: string; name: string; radius: number; distance_unit: "kilometer" }[] = [];
+  for (const cityName of cities.slice(0, 10)) {
+    const city = await resolveCity(meta, cityName, countries);
+    if (city) resolved.push(city);
+  }
+  return resolved;
+}

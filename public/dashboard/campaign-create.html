@@ -62,13 +62,14 @@
               </div>
               <div class="field">
                 <label for="countries" data-i18n="wizard.countries">Countries</label>
-                <input class="input ltr" id="countries" name="countries" type="text" required maxlength="20" autocapitalize="characters" aria-describedby="countries-hint">
+                <select class="select ltr" id="countries" name="countries" multiple size="5" required aria-describedby="countries-hint"></select>
                 <span class="hint" id="countries-hint" data-i18n="wizard.countriesHint"></span>
                 <span class="field-error" id="countries-error"></span>
               </div>
               <div class="field">
-                <label for="city" data-i18n="wizard.city">City (optional)</label>
-                <input class="input" id="city" name="city" type="text" maxlength="80" aria-describedby="city-hint">
+                <label for="city" data-i18n="wizard.city">Cities (optional)</label>
+                <input class="input" id="city-search" type="search" autocomplete="off" placeholder="Search cities" aria-describedby="city-hint" disabled>
+                <select class="select" id="city" name="city" multiple size="5" disabled aria-describedby="city-hint"></select>
                 <span class="hint" id="city-hint" data-i18n="wizard.cityHint"></span>
                 <span class="field-error" id="city-error"></span>
               </div>
