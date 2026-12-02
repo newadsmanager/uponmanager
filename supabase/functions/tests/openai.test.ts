@@ -44,3 +44,28 @@ Deno.test("refusal becomes ai_refused", async () => {
   await rejects(structuredCompletion(req), (e: { code: string }) => e.code === "ai_refused");
   globalThis.fetch = realFetch;
 });
+
+Deno.test("insufficient quota becomes ai_quota", async () => {
+  globalThis.fetch = (async () => new Response(JSON.stringify({
+    error: { code: "insufficient_quota", message: "You exceeded your current quota" },
+  }), { status: 429 })) as typeof fetch;
+  await rejects(structuredCompletion(req), (e: { code: string }) => e.code === "ai_quota");
+  globalThis.fetch = realFetch;
+});
+
+Deno.test("invalid configured model falls back to gpt-4.1-mini", async () => {
+  let calls = 0;
+  let sentModel = "";
+  globalThis.fetch = (async (_u: string, init: RequestInit) => {
+    calls++;
+    const body = JSON.parse(String(init.body));
+    sentModel = body.model;
+    if (calls === 1) return new Response(JSON.stringify({
+      error: { code: "model_not_found", message: "The model does not exist" },
+    }), { status: 400 });
+    return new Response(JSON.stringify({ output_text: '{"ok":true}' }), { status: 200 });
+  }) as typeof fetch;
+  await structuredCompletion<{ ok: boolean }>(req);
+  assertEquals([sentModel, calls], ["gpt-4.1-mini", 2]);
+  globalThis.fetch = realFetch;
+});

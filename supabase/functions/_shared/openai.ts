@@ -34,7 +34,7 @@ export async function structuredCompletion<T>(req: StructuredRequest): Promise<S
   const content: Record<string, unknown>[] = [{ type: "input_text", text: req.userText }];
   for (const url of req.imageUrls ?? []) content.push({ type: "input_image", image_url: url, detail: "low" });
 
-  const body = {
+  const body: Record<string, unknown> = {
     model: cfg.model,
     input: [
       { role: "system", content: [{ type: "input_text", text: req.system }] },
@@ -57,12 +57,37 @@ export async function structuredCompletion<T>(req: StructuredRequest): Promise<S
         signal: controller.signal,
       });
       const json = await res.json().catch(() => ({}));
-      if (res.status === 429 || res.status >= 500) {
+      const errorCode = String((json as { error?: { code?: string; type?: string } })?.error?.code ?? "");
+      const errorType = String((json as { error?: { code?: string; type?: string } })?.error?.type ?? "");
+
+      if (res.status === 429) {
+        if (errorCode.includes("insufficient_quota") || errorCode.includes("billing") || errorType.includes("insufficient_quota") || /quota|billing/i.test(String((json as { error?: { message?: string } })?.error?.message ?? ""))) {
+          throw new HttpError(402, "OpenAI credits or quota are unavailable. Check the OpenAI account billing and usage limits.", "ai_quota");
+        }
         lastError = new HttpError(503, "The AI service is busy. Please try again shortly.", "ai_busy");
         const retryAfter = Number(res.headers.get("Retry-After")) || 2 ** attempt * 2;
-        await new Promise((r) => setTimeout(r, Math.min(retryAfter, 10) * 1000));
+        await new Promise((r) => setTimeout(r, Math.min(retryAfter, 15) * 1000));
         continue;
       }
+
+      if (res.status === 401 || res.status === 403) {
+        throw new HttpError(502, "The OpenAI API key is invalid or lacks access.", "ai_auth");
+      }
+
+      if (res.status === 400 && (errorCode === "model_not_found" || /model.*not.*exist|invalid.*model/i.test(errorType))) {
+        if (body.model !== "gpt-4.1-mini") {
+          body.model = "gpt-4.1-mini";
+          continue;
+        }
+        throw new HttpError(502, "The configured OpenAI model is unavailable.", "ai_model");
+      }
+
+      if (res.status >= 500) {
+        lastError = new HttpError(503, "The AI service is busy. Please try again shortly.", "ai_busy");
+        await new Promise((r) => setTimeout(r, 2 ** attempt * 2 * 1000));
+        continue;
+      }
+
       if (!res.ok) {
         console.error("openai error", res.status, JSON.stringify(json).slice(0, 500));
         throw new HttpError(502, "The AI request failed.", "ai_failed");
