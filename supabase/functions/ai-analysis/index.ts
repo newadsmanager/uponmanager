@@ -445,36 +445,66 @@ async function importPublicVideo(req: Request, userId: string, businessId: strin
 // ---------------------------------------------------------------------------
 async function resolvePublicVideoUrl(url: URL): Promise<URL> {
   const host = url.hostname.toLowerCase();
-  const isSocialShare = ["www.instagram.com", "instagram.com", "www.facebook.com", "facebook.com", "fb.watch"].includes(host);
-  if (!isSocialShare) return url;
+  const isInstagram = ["www.instagram.com", "instagram.com"].includes(host);
+  const isFacebook = ["www.facebook.com", "facebook.com", "fb.watch"].includes(host);
+  if (!isInstagram && !isFacebook) return url;
 
-  const res = await fetch(url, {
+  let finalUrl = url;
+  const initial = await fetch(url, {
     redirect: "follow",
     headers: {
       "User-Agent": "Mozilla/5.0 (compatible; AIAdsManager/1.0)",
-      "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
+      "Accept": "text/html,application/xhtml+xml,*/*;q=0.8",
     },
   });
-  if (!res.ok) throw new HttpError(502, "Could not open the public social video link", "video_url_invalid");
+  if (!initial.ok) throw new HttpError(502, "Could not open the public social video link", "video_url_invalid");
 
-  const contentType = (res.headers.get("content-type") ?? "").toLowerCase();
-  if (contentType.startsWith("video/") || contentType === "application/octet-stream") {
-    return new URL(res.url || url.href);
+  const initialType = (initial.headers.get("content-type") ?? "").toLowerCase();
+  if (initialType.startsWith("video/") || initialType === "application/octet-stream") {
+    return new URL(initial.url || url.href);
   }
 
-  const html = await res.text();
+  try { finalUrl = new URL(initial.url || url.href); } catch { /* keep original */ }
+
+  let html = await initial.text();
+
+  if (isInstagram) {
+    const reelMatch = finalUrl.pathname.match(/\/(?:reel|p|tv)\/([A-Za-z0-9_-]+)/i);
+    const embedPaths = reelMatch
+      ? [`/reel/${reelMatch[1]}/embed/captioned/`, `/p/${reelMatch[1]}/embed/captioned/`, `/reel/${reelMatch[1]}/embed/`, `/p/${reelMatch[1]}/embed/`]
+      : ["/embed/", "/embed/captioned/"];
+
+    for (const path of embedPaths) {
+      const embedUrl = new URL(path, finalUrl.origin);
+      const embedRes = await fetch(embedUrl, {
+        redirect: "follow",
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; AIAdsManager/1.0)", "Accept": "text/html,*/*;q=0.8" },
+      });
+      if (!embedRes.ok) continue;
+      const embedHtml = await embedRes.text();
+      if (embedHtml.length > html.length) html += `\n${embedHtml}`;
+
+      const videoMatch = embedHtml.match(/<video[^>]+src=["']([^"']+)/i);
+      if (videoMatch?.[1]) {
+        const decoded = videoMatch[1].replaceAll("&amp;", "&").replaceAll("\\u0026", "&").replaceAll("\\/", "/");
+        try { return new URL(decoded); } catch { /* continue */ }
+      }
+    }
+  }
+
   const patterns = [
-    /<meta[^>]+(?:property|name)=["'](?:og:video|og:video:secure_url|twitter:player:stream)["'][^>]+content=["']([^"']+)["']/i,
-    /<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:video|og:video:secure_url|twitter:player:stream)["']/i,
-    /["']video_url["']\s*:\s*["'](https[^"']+)["']/i,
+    /<meta[^>]+(?:property|name)=["'](?:og:video|og:video:url|og:video:secure_url|twitter:player:stream)["'][^>]+content=["']([^"']+)["']/i,
+    /<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:video|og:video:url|og:video:secure_url|twitter:player:stream)["']/i,
+    /["'](?:video_url|src)["']\s*:\s*["'](https[^"']+)["']/i,
+    /["'](?:video_url|src)["']\s*:\s*["']([^"']*(?:cdninstagram|fbcdn)[^"']+)["']/i,
   ];
 
   for (const pattern of patterns) {
     const match = html.match(pattern);
     if (!match?.[1]) continue;
-    const decoded = match[1].replaceAll("&amp;", "&").replaceAll("\\u0025", "%").replaceAll("\\u0026", "&");
+    const decoded = match[1].replaceAll("&amp;", "&").replaceAll("\\u0026", "&").replaceAll("\\u002F", "/").replaceAll("\\/", "/");
     try { return new URL(decoded); } catch { /* continue */ }
   }
 
-  throw new HttpError(422, "No public video was found at this Instagram or Facebook link", "video_url_invalid");
+  throw new HttpError(422, "No public video was found at this Instagram or Facebook share link", "video_url_invalid");
 }
