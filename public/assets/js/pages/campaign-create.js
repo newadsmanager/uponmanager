@@ -13,6 +13,22 @@ import {
 
 const CTAS = ['LEARN_MORE', 'SHOP_NOW', 'SIGN_UP', 'CONTACT_US', 'ORDER_NOW', 'GET_OFFER', 'SUBSCRIBE', 'APPLY_NOW', 'DOWNLOAD'];
 const COUNTRY_CODES = ['AF','AL','DZ','AR','AU','AT','BH','BD','BE','BO','BR','BG','CA','CL','CN','CO','CR','HR','CY','CZ','DK','EG','EE','FI','FR','DE','GH','GR','HK','HU','IN','ID','IQ','IE','IL','IT','JP','JO','KE','KW','LB','LY','MY','MX','MA','NL','NZ','NG','NO','OM','PK','PS','PE','PH','PL','PT','QA','RO','RU','SA','RS','SG','ZA','KR','ES','SE','CH','SY','TW','TH','TN','TR','AE','UA','GB','US','UY','VN','YE'];
+const TOP_CITIES = {
+  IQ:['Baghdad','Mosul','Basra','Erbil','Sulaymaniyah','Kirkuk','Najaf','Karbala','Nasiriyah','Ramadi'],
+  AE:['Dubai','Abu Dhabi','Sharjah','Ajman','Al Ain','Ras Al Khaimah','Fujairah','Umm Al Quwain','Khor Fakkan','Kalba'],
+  SA:['Riyadh','Jeddah','Mecca','Medina','Dammam','Khobar','Taif','Tabuk','Abha','Buraidah'],
+  JO:['Amman','Zarqa','Irbid','Aqaba','Russeifa','Madaba','Salt','Jerash','Ajloun','Karak'],
+  KW:['Kuwait City','Al Jahra','Hawalli','Farwaniya','Mangaf','Fahaheel','Sabah Al Salem','Ahmadi','Jaber Al Ali','Salmiya'],
+  EG:['Cairo','Alexandria','Giza','Shubra El Kheima','Port Said','Suez','Luxor','Aswan','Mansoura','Tanta'],
+  LB:['Beirut','Tripoli','Sidon','Zahle','Tyre','Jounieh','Byblos','Baalbek','Nabatieh','Baakleen'],
+  SY:['Damascus','Aleppo','Homs','Latakia','Hama','Tartus','Raqqa','Deir ez-Zor','Daraa','Idlib'],
+  PS:['Ramallah','Gaza','Hebron','Nablus','Jericho','Bethlehem','Qalqilya','Jenin','Tulkarm','Rafah'],
+  US:['New York','Los Angeles','Chicago','Houston','Phoenix','Philadelphia','San Antonio','San Diego','Dallas','San Jose'],
+  GB:['London','Manchester','Birmingham','Leeds','Glasgow','Liverpool','Bristol','Edinburgh','Cardiff','Belfast'],
+  DE:['Berlin','Hamburg','Munich','Cologne','Frankfurt','Stuttgart','Dusseldorf','Leipzig','Dortmund','Nuremberg'],
+  FR:['Paris','Marseille','Lyon','Toulouse','Nice','Nantes','Montpellier','Strasbourg','Bordeaux','Lille'],
+  TR:['Istanbul','Ankara','Izmir','Bursa','Antalya','Adana','Gaziantep','Konya','Kayseri','Mersin'],
+};
 
 async function init(ctx) {
   const businessId = ctx.business.id;
@@ -134,8 +150,41 @@ async function init(ctx) {
 
   const countryPicker = $('#country-picker');
   const countryChips = $('#country-chips');
-  const citySearch = $('#city-search');
-  let citySearchTimer;
+
+  const loadMainCities = async (countryCode) => {
+    const cities = TOP_CITIES[countryCode];
+    if (cities?.length) {
+      form.city.innerHTML = cities.map((city) => `<option value="${escapeHtml(city)}">${escapeHtml(city)}</option>`).join('');
+      return;
+    }
+    try {
+      const { cities: metaCities } = await callFunction('ai-analysis', { action: 'locations', country_code: countryCode });
+      form.city.innerHTML = (metaCities ?? []).slice(0, 10).map((city) =>
+        `<option value="${escapeHtml(city.name)}">${escapeHtml(city.name)}</option>`
+      ).join('');
+    } catch (err) {
+      form.city.innerHTML = '';
+    }
+  };
+
+  const updateLocationControls = () => {
+    const countries = parseCountries();
+    const oneCountry = countries.length === 1;
+    form.city.disabled = !oneCountry;
+    if (!oneCountry) {
+      form.city.innerHTML = '';
+    } else {
+      loadMainCities(countries[0]);
+    }
+  };
+
+  form.city.addEventListener('change', () => {
+    const selected = [...form.city.selectedOptions];
+    if (selected.length > 10) {
+      selected.slice(10).forEach((option) => { option.selected = false; });
+      toast(t('wizard.cityLimit'), 'warning', 5000);
+    }
+  });
 
   const countryName = (code) => {
     try { return new Intl.DisplayNames([getLang()], { type: 'region' }).of(code) || code; }
@@ -151,16 +200,6 @@ async function init(ctx) {
 
   const parseCountries = () => [...form.countries.selectedOptions].map((option) => option.value).slice(0, 5);
   const getSelectedCities = () => [...form.city.selectedOptions].map((option) => option.value);
-
-  const updateLocationControls = () => {
-    const oneCountry = parseCountries().length === 1;
-    form.city.disabled = !oneCountry;
-    citySearch.disabled = !oneCountry;
-    if (!oneCountry) {
-      form.city.innerHTML = '';
-      citySearch.value = '';
-    }
-  };
 
   const renderCountryChips = () => {
     countryChips.innerHTML = parseCountries().map((code) =>
@@ -192,23 +231,6 @@ async function init(ctx) {
   if (ctx.business.country_code && COUNTRY_CODES.includes(ctx.business.country_code)) {
     addCountry(ctx.business.country_code);
   }
-
-  citySearch.addEventListener('input', () => {
-    const countries = parseCountries();
-    if (countries.length !== 1) return;
-    const q = citySearch.value.trim();
-    clearTimeout(citySearchTimer);
-    citySearchTimer = setTimeout(async () => {
-      if (q.length < 2) { form.city.innerHTML = ''; return; }
-      try {
-        const { cities } = await callFunction('ai-analysis', { action: 'locations', country_code: countries[0], q });
-        const selected = new Set(getSelectedCities());
-        form.city.innerHTML = (cities ?? []).map((city) =>
-          `<option value="${escapeHtml(city.name)}" data-key="${escapeHtml(city.key)}"${selected.has(city.name) ? ' selected' : ''}>${escapeHtml(city.name)}</option>`
-        ).join('');
-      } catch (err) { toast(errorMessage(err), 'error', 6000); }
-    }, 350);
-  });
 
   updateLocationControls();
   renderCountryChips();

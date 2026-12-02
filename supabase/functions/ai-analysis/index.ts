@@ -288,8 +288,17 @@ async function locations(req: Request, businessId: string, body: Record<string, 
   const countryCode = typeof body.country_code === "string" ? body.country_code.trim().toUpperCase() : "";
   const q = typeof body.q === "string" ? body.q.trim().slice(0, 80) : "";
   if (!/^[A-Z]{2}$/.test(countryCode)) throw new HttpError(400, "Invalid country_code", "validation_error");
-  if (q.length < 2) return json(req, { cities: [] });
-
+  if (q.length < 2) {
+    const meta = await metaForBusiness(businessId);
+    const res = await meta.client.get<{ data: { key: string; name: string; type: string; country_code: string }[] }>("search", {
+      type: "adgeolocation", q: countryCode, location_types: ["city"], country_code: countryCode, limit: 20,
+    });
+    const cities = (res.data ?? [])
+      .filter((item) => item.type === "city" && item.country_code === countryCode)
+      .map((item) => ({ key: String(item.key), name: item.name }))
+      .slice(0, 10);
+    return json(req, { cities });
+  }
   const meta = await metaForBusiness(businessId);
   const res = await meta.client.get<{ data: { key: string; name: string; type: string; country_code: string }[] }>("search", {
     type: "adgeolocation", q, location_types: ["city"], country_code: countryCode, limit: 20,
