@@ -131,20 +131,29 @@ async function init(ctx) {
   const cur = rules.currency;
   $$('[data-currency]').forEach((el) => { el.textContent = cur; });
   form.destination_url.value = ctx.business.website?.startsWith('https://') ? ctx.business.website : '';
-  form.countries.innerHTML = COUNTRY_CODES.map((code) => {
-    let name = code;
-    try { name = new Intl.DisplayNames([getLang()], { type: 'region' }).of(code) || code; } catch { /* fallback */ }
-    return `<option value="${code}"${ctx.business.country_code === code ? ' selected' : ''}>${escapeHtml(name)} (${code})</option>`;
-  }).join('');
 
+  const countryPicker = $('#country-picker');
+  const countryChips = $('#country-chips');
   const citySearch = $('#city-search');
   let citySearchTimer;
+
+  const countryName = (code) => {
+    try { return new Intl.DisplayNames([getLang()], { type: 'region' }).of(code) || code; }
+    catch { return code; }
+  };
+
+  form.countries.innerHTML = COUNTRY_CODES.map((code) =>
+    `<option value="${code}">${escapeHtml(countryName(code))} (${code})</option>`
+  ).join('');
+  countryPicker.innerHTML = `<option value="">Select a country…</option>` + COUNTRY_CODES.map((code) =>
+    `<option value="${code}">${escapeHtml(countryName(code))} (${code})</option>`
+  ).join('');
+
   const parseCountries = () => [...form.countries.selectedOptions].map((option) => option.value).slice(0, 5);
   const getSelectedCities = () => [...form.city.selectedOptions].map((option) => option.value);
 
   const updateLocationControls = () => {
-    const countries = parseCountries();
-    const oneCountry = countries.length === 1;
+    const oneCountry = parseCountries().length === 1;
     form.city.disabled = !oneCountry;
     citySearch.disabled = !oneCountry;
     if (!oneCountry) {
@@ -152,6 +161,37 @@ async function init(ctx) {
       citySearch.value = '';
     }
   };
+
+  const renderCountryChips = () => {
+    countryChips.innerHTML = parseCountries().map((code) =>
+      `<span class="badge"><span class="ltr">${escapeHtml(countryName(code))} (${code})</span><button type="button" class="chip-remove" data-country="${code}" aria-label="Remove ${escapeHtml(code)}">×</button></span>`
+    ).join('');
+  };
+
+  const addCountry = (code) => {
+    if (!code || parseCountries().length >= 5 || parseCountries().includes(code)) return;
+    const option = form.countries.querySelector(`option[value="${code}"]`);
+    if (option) option.selected = true;
+    renderCountryChips();
+    updateLocationControls();
+  };
+
+  countryPicker.addEventListener('change', () => {
+    addCountry(countryPicker.value);
+    countryPicker.value = '';
+  });
+  countryChips.addEventListener('click', (e) => {
+    const remove = e.target.closest('[data-country]');
+    if (!remove) return;
+    const option = form.countries.querySelector(`option[value="${remove.dataset.country}"]`);
+    if (option) option.selected = false;
+    renderCountryChips();
+    updateLocationControls();
+  });
+
+  if (ctx.business.country_code && COUNTRY_CODES.includes(ctx.business.country_code)) {
+    addCountry(ctx.business.country_code);
+  }
 
   citySearch.addEventListener('input', () => {
     const countries = parseCountries();
@@ -169,8 +209,9 @@ async function init(ctx) {
       } catch (err) { toast(errorMessage(err), 'error', 6000); }
     }, 350);
   });
-  form.countries.addEventListener('change', updateLocationControls);
+
   updateLocationControls();
+  renderCountryChips();
 
   const FIELD_FOR = {
     destination_url_invalid: 'destination_url', countries_required: 'countries', too_many_countries: 'countries',

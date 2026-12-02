@@ -61,8 +61,10 @@
                 <span class="field-error" id="destination_url-error"></span>
               </div>
               <div class="field">
-                <label for="countries" data-i18n="wizard.countries">Countries</label>
-                <select class="select ltr" id="countries" name="countries" multiple size="5" required aria-describedby="countries-hint"></select>
+                <label for="country-picker" data-i18n="wizard.countries">Countries</label>
+                <select class="select ltr" id="country-picker" aria-describedby="countries-hint"></select>
+                <select class="select ltr" id="countries" name="countries" multiple hidden aria-hidden="true"></select>
+                <div class="chips" id="country-chips" style="margin-top:var(--space-2);"></div>
                 <span class="hint" id="countries-hint" data-i18n="wizard.countriesHint"></span>
                 <span class="field-error" id="countries-error"></span>
               </div>
@@ -136,6 +138,6 @@
       </main>
     </div>
   </div>
-  <script type="module" src="../assets/js/pages/campaign-create.js"></script>
+  <script type="module" src="../assets/js/pages/campaign-create.js?v=20261202-country-dropdown"></script>
 </body>
 </html>
