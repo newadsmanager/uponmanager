@@ -28,13 +28,18 @@ function init(ctx) {
       return;
     }
     const { data: signed } = await supabase.storage.from(CONFIG.STORAGE_BUCKET)
-      .createSignedUrls(data.filter((c) => c.media_type === 'image').map((c) => c.storage_path), 3600);
+      .createSignedUrls(data.map((c) => c.storage_path), 3600);
     const thumb = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
     pickerEl.innerHTML = `<div class="pick-grid" role="radiogroup" aria-label="${escapeHtml(t('analysis.pickCreative'))}">${data.map((c) => {
       const url = safeUrl(thumb.get(c.storage_path) || '');
+      const preview = url
+        ? (c.media_type === 'video'
+          ? `<video src="${escapeHtml(url)}#t=0.1" muted playsinline preload="metadata" aria-label=""></video>`
+          : `<img src="${escapeHtml(url)}" alt="" loading="lazy">`)
+        : '<span class="subtle" aria-hidden="true">▶</span>';
       return `<label class="pick">
         <input type="radio" name="creative" value="${c.id}">
-        <div class="creative-media">${url ? `<img src="${escapeHtml(url)}" alt="" loading="lazy">` : '<span class="subtle" aria-hidden="true">▶</span>'}</div>
+        <div class="creative-media">${preview}</div>
         <div class="pick-body"><strong>${escapeHtml(c.file_name)}</strong>${escapeHtml(t(`creatives.status.${c.status}`))}</div>
       </label>`;
     }).join('')}</div>`;
