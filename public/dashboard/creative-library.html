@@ -63,9 +63,25 @@
           </label>
         </div>
         <div id="library"></div>
+
+        <div class="card" style="margin-top: var(--space-4);" aria-labelledby="url-import-title">
+          <div class="card-header"><h3 id="url-import-title">Import public video URL</h3></div>
+          <div class="card-body">
+            <form id="url-import-form" novalidate>
+              <div class="field">
+                <label for="video-url">Direct public video URL</label>
+                <input class="input ltr" id="video-url" name="video_url" type="url" required pattern="https://.+" placeholder="https://example.com/video.mp4">
+                <span class="hint">Use a direct HTTPS MP4/MOV link from a publicly accessible host. Facebook or Instagram profile/post page links are not direct video files.</span>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-secondary" id="import-url-btn">Import video</button>
+              </div>
+            </form>
+          </div>
+        </div>
       </main>
     </div>
   </div>
-  <script type="module" src="../assets/js/pages/creative-library.js"></script>
+  <script type="module" src="../assets/js/pages/creative-library.js?v=20261202-public-url"></script>
 </body>
 </html>

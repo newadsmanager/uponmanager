@@ -5,8 +5,9 @@ import { CONFIG } from '../config.js';
 import { uploadCreative, validateFile } from '../creative-upload.js';
 import { deleteFrames } from '../video-frames.js';
 import {
-  $, confirmDialog, errorMessage, escapeHtml, formatBytes, formatDate, formatDuration, safeUrl, t, toast, withSection,
+  $, confirmDialog, errorMessage, escapeHtml, formatBytes, formatDate, formatDuration, safeUrl, setLoading, t, toast, withSection,
 } from '../ui.js';
+import { callFunction } from '../api.js';
 
 
 const STATUS_CLASS = { uploaded: '', analyzing: 'badge-info', analyzed: 'badge-success', failed: 'badge-danger' };
@@ -18,6 +19,8 @@ function init(ctx) {
   const queue = $('#upload-queue');
   const filter = $('#filter');
   const library = $('#library');
+  const urlForm = $('#url-import-form');
+  const importUrlBtn = $('#import-url-btn');
   const refresh = () => withSection(library, () => loadLibrary(businessId, filter.value), t('creatives.loadingList'));
 
   ['dragenter', 'dragover'].forEach((t) => dropzone.addEventListener(t, (e) => { e.preventDefault(); dropzone.classList.add('is-dragover'); }));
@@ -25,6 +28,25 @@ function init(ctx) {
   dropzone.addEventListener('drop', (e) => { e.preventDefault(); handleFiles(e.dataTransfer.files); });
   input.addEventListener('change', () => { handleFiles(input.files); input.value = ''; });
   filter.addEventListener('change', refresh);
+  urlForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!urlForm.reportValidity()) return;
+    setLoading(importUrlBtn, true);
+    try {
+      await callFunction('ai-analysis', {
+        action: 'import_url',
+        business_id: businessId,
+        video_url: urlForm.elements.video_url.value.trim(),
+      });
+      urlForm.reset();
+      toast(t('creatives.urlImported'), 'success');
+      refresh();
+    } catch (err) {
+      toast(errorMessage(err), 'error', 8000);
+    } finally {
+      setLoading(importUrlBtn, false);
+    }
+  });
 
   async function handleFiles(fileList) {
     const files = Array.from(fileList || []).slice(0, 10);

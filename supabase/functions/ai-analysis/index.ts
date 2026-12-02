@@ -31,6 +31,7 @@ serve("ai-analysis", async (req) => {
   if (action === "recommend") return await recommend(req, user.id, business.id, body);
   if (action === "translate") return await translateAnalysis(req, user.id, business.id, body);
   if (action === "locations") return await locations(req, business.id, body);
+  if (action === "import_url") return await importPublicVideo(req, user.id, business.id, body);
   throw new HttpError(400, "Unknown action", "validation_error");
 });
 
@@ -368,4 +369,66 @@ function simulatedRecommendation(input: WizardInput & { ad_language: "en" | "ar"
     call_to_action: input.goal === "awareness" ? "LEARN_MORE" : "SHOP_NOW",
     rationale: "Simulated recommendation for development. No AI model was called.",
   };
+}
+
+// ---------------------------------------------------------------------------
+// import_public_video
+// ---------------------------------------------------------------------------
+async function importPublicVideo(req: Request, userId: string, businessId: string, body: Record<string, unknown>) {
+  const rawUrl = typeof body.video_url === "string" ? body.video_url.trim() : "";
+  let url: URL;
+  try { url = new URL(rawUrl); } catch { throw new HttpError(400, "Enter a valid public HTTPS video URL", "validation_error"); }
+  if (url.protocol !== "https:" || !url.hostname || /^((127\.)|(10\.)|(169\.254)|(192\.168)|(172\.(1[6-9]|2[0-9]|3[0-1])\.))/i.test(url.hostname)) {
+    throw new HttpError(400, "Only public HTTPS video URLs are allowed", "validation_error");
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 120_000);
+  let downloaded: Response;
+  try {
+    downloaded = await fetch(url, { redirect: "follow", signal: controller.signal });
+  } catch {
+    throw new HttpError(502, "Could not download the public video", "network");
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!downloaded.ok) throw new HttpError(502, "The public video URL returned an error", "network");
+
+  const contentType = (downloaded.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  if (!["video/mp4", "video/quicktime"].includes(contentType)) {
+    throw new HttpError(415, "The URL must point directly to an MP4 or MOV video", "video_url_invalid");
+  }
+  const length = Number(downloaded.headers.get("content-length") ?? 0);
+  if (length > 524288000) throw new HttpError(413, "The video is larger than 500 MB", "video_url_too_large");
+
+  const bytes = new Uint8Array(await downloaded.arrayBuffer());
+  if (!bytes.length) throw new HttpError(400, "The video URL returned an empty file", "video_url_invalid");
+  if (bytes.length > 524288000) throw new HttpError(413, "The video is larger than 500 MB", "video_url_too_large");
+
+  const db = adminClient();
+  const ext = contentType === "video/quicktime" ? "mov" : "mp4";
+  const path = `${businessId}/${crypto.randomUUID()}.${ext}`;
+  const { error: uploadError } = await db.storage.from(BUCKET).upload(path, bytes, {
+    contentType,
+    cacheControl: "3600",
+    upsert: false,
+  });
+  if (uploadError) throw uploadError;
+
+  const name = url.pathname.split("/").filter(Boolean).pop() || `public-video.${ext}`;
+  const { data: row, error } = await db.from("uploaded_creatives").insert({
+    business_id: businessId,
+    uploaded_by: userId,
+    storage_path: path,
+    file_name: name.slice(0, 200),
+    mime_type: contentType,
+    media_type: "video",
+    file_size_bytes: bytes.length,
+  }).select().single();
+  if (error) {
+    await db.storage.from(BUCKET).remove([path]);
+    throw error;
+  }
+  await audit({ actorId: userId, actorType: "user", businessId, action: "creative.imported_public_url", entityType: "uploaded_creative", entityId: row.id, req, metadata: { source_host: url.hostname, bytes: bytes.length } });
+  return json(req, { creative: row });
 }

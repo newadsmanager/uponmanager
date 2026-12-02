@@ -287,6 +287,7 @@ export default {
     wRatio: 'Unusual aspect ratio; 1:1, 4:5 or 9:16 work best across placements.',
     wLong: 'Video is long; Feed and Reels ads perform best under 60 seconds.',
     wShort: 'Video is shorter than 1 second.',
+    urlImported: 'Public video imported. It is ready for AI analysis.',
   },
 
   settings: {
