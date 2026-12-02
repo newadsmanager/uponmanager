@@ -68,6 +68,26 @@ serve("meta-accounts", async (req) => {
       await db.from("meta_connections").update({ status: "expired", last_error: "Token expired or revoked" }).eq("id", conn.id);
       throw new HttpError(401, "Your Facebook authorization expired. Please reconnect.", "meta_token_expired");
     }
+
+    const metaCode = (err as HttpError).details && typeof (err as HttpError).details === "object"
+      ? ( (err as HttpError).details as { meta_code?: number }).meta_code
+      : undefined;
+
+    if ([10, 200, 100].includes(Number(metaCode))) {
+      await db.from("meta_connections").update({
+        status: "error",
+        last_error: "Meta API access blocked. The app needs required permissions and Meta App Review.",
+      }).eq("id", conn.id);
+      throw new HttpError(403,
+        "Meta blocked API access. Confirm your app permissions, App Review status, and that this Facebook account is an app Admin, Developer, or Tester.",
+        "meta_api_access_blocked",
+        { meta_code: metaCode });
+    }
+
+    if (Number(metaCode) === 4) {
+      throw new HttpError(429, "Meta temporarily rate-limited account sync. Please wait and try again.", "meta_rate_limited", { meta_code: metaCode });
+    }
+
     await db.from("meta_connections").update({ last_error: (err as Error).message?.slice(0, 500) }).eq("id", conn.id);
     throw err;
   }

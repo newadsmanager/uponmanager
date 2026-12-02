@@ -755,6 +755,8 @@ export default {
     internal_error: 'Unexpected server error. Please try again.',
     plan_limit_ad_accounts: 'Your plan allows {n} selected ad account(s). Upgrade to add more.',
     meta_connection_mismatch: 'The ad account and Facebook Page must belong to the same Meta connection.',
+    meta_api_access_blocked: 'Meta blocked API access. Confirm App Review permissions and that this Facebook account is an App Admin, Developer, or Tester.',
+    meta_rate_limited: 'Meta temporarily rate-limited account sync. Wait a few minutes and try again.',
   },
 
   billing: {
