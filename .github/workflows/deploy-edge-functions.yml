@@ -41,6 +41,8 @@ jobs:
           META_APP_ID: ${{ secrets.META_APP_ID }}
           META_APP_SECRET: ${{ secrets.META_APP_SECRET }}
           META_LOGIN_CONFIG_ID: ${{ secrets.META_LOGIN_CONFIG_ID }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
         run: |
           test -n "$TOKEN_ENCRYPTION_KEY" || { echo "::error::TOKEN_ENCRYPTION_KEY secret missing"; exit 1; }
 
@@ -63,6 +65,13 @@ jobs:
             echo "META_SIMULATION=true" >> /tmp/uponmanager-secrets.env
             echo "::warning::META_APP_ID or META_APP_SECRET is missing; deploying in Meta simulation mode."
           fi
+
+          if [[ -n "$OPENAI_API_KEY" ]]; then
+            echo "OPENAI_API_KEY=${OPENAI_API_KEY}" >> /tmp/uponmanager-secrets.env
+          fi
+          echo "AI_SIMULATION=false" >> /tmp/uponmanager-secrets.env
+          echo "OPENAI_MODEL=${OPENAI_MODEL:-gpt-5.5}" >> /tmp/uponmanager-secrets.env
+          echo "OpenAI live AI mode configured."
 
           npx --yes supabase@latest secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" --env-file /tmp/uponmanager-secrets.env
 

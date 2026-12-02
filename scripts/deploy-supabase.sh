@@ -22,8 +22,16 @@ META_APP_SECRET=${META_APP_SECRET:-}
 META_API_VERSION=v26.0
 META_REDIRECT_URI=https://${PROJECT_REF}.supabase.co/functions/v1/meta-oauth
 META_SCOPES=ads_management,ads_read,business_management,pages_show_list,pages_read_engagement
+OPENAI_MODEL=${OPENAI_MODEL:-gpt-5.5}
 TOKEN_ENCRYPTION_KEY=${TOKEN_ENCRYPTION_KEY:-}
 EOF
+
+if [[ -n "${OPENAI_API_KEY:-}" ]]; then
+  echo "AI_SIMULATION=false" >> "$ENV_FILE"
+  echo "OPENAI_API_KEY=$OPENAI_API_KEY" >> "$ENV_FILE"
+else
+  echo "AI_SIMULATION=true" >> "$ENV_FILE"
+fi
 
 for required in META_APP_ID META_APP_SECRET TOKEN_ENCRYPTION_KEY; do
   if [[ -z "${!required:-}" ]]; then
