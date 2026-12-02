@@ -1,7 +1,6 @@
-// profile.js — personal details, language, time zone, password, global sign-out.
+// profile.js — personal details, language, time zone, and global sign-out.
 import { bootPage } from '../app.js';
 import { supabase } from '../supabase.js';
-import { PASSWORD_RULES, updatePassword } from '../auth.js';
 import { getLang, setLang } from '../i18n.js';
 import { $, errorMessage, liveClearErrors, setLoading, t, toast, validateForm } from '../ui.js';
 
@@ -41,28 +40,6 @@ function init(ctx) {
     if (error) return toast(errorMessage(error), 'error');
     if (locale !== getLang()) setLang(locale); // reloads in the new language
     else toast(t('common.saved'), 'success');
-  });
-
-  const pwForm = $('#password-form');
-  liveClearErrors(pwForm);
-  pwForm.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const valid = validateForm(pwForm, {
-      password: (v) => { const k = PASSWORD_RULES.check(v); return k ? t(k) : ''; },
-      password_confirm: (v, f) => (v === f.password.value ? '' : t('auth.passwordsMismatch')),
-    });
-    if (!valid) return;
-    const btn = pwForm.querySelector('[type="submit"]');
-    setLoading(btn, true);
-    try {
-      await updatePassword(pwForm.elements.password.value);
-      pwForm.reset();
-      toast(t('profile.passwordUpdated'), 'success');
-    } catch (err) {
-      toast(errorMessage(err), 'error');
-    } finally {
-      setLoading(btn, false);
-    }
   });
 
   $('#sign-out-all').addEventListener('click', async (e) => {

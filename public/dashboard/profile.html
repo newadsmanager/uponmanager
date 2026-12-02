@@ -51,26 +51,6 @@
           </section>
 
           <div class="grid" style="align-content:start;">
-            <section class="card" aria-labelledby="password-title">
-              <div class="card-header"><h2 id="password-title" data-i18n="profile.password">Change password</h2></div>
-              <form class="card-body" id="password-form" novalidate>
-                <div class="field">
-                  <label for="password" data-i18n="auth.newPassword">New password</label>
-                  <input class="input" id="password" name="password" type="password" autocomplete="new-password" required minlength="10" maxlength="128" aria-describedby="password-hint">
-                  <span class="hint" id="password-hint" data-i18n="auth.passwordHint">At least 10 characters with upper-case, lower-case and a number.</span>
-                  <span class="field-error" id="password-error"></span>
-                </div>
-                <div class="field">
-                  <label for="password_confirm" data-i18n="auth.confirmPassword">Confirm new password</label>
-                  <input class="input" id="password_confirm" name="password_confirm" type="password" autocomplete="new-password" required maxlength="128">
-                  <span class="field-error" id="password_confirm-error"></span>
-                </div>
-                <div class="form-actions">
-                  <button type="submit" class="btn btn-primary" data-i18n="auth.updatePassword">Update password</button>
-                </div>
-              </form>
-            </section>
-
             <section class="card" aria-labelledby="sessions-title">
               <div class="card-header"><h2 id="sessions-title" data-i18n="profile.sessions">Sessions</h2></div>
               <div class="card-body">

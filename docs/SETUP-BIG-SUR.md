@@ -156,7 +156,7 @@ You can **skip this for now** and use simulation mode (Step 13). When you're rea
    ```
 4. **App settings → Basic:** add the App domain, **Privacy Policy URL** (`https://your-domain.com/privacy.html`), **User data deletion** → Instructions URL (`https://your-domain.com/data-deletion.html`) and Terms URL. Copy the **App ID** and **App Secret**.
 5. *(Login for Business)* Create a **Configuration** that requests the permissions below and copy its **Configuration ID** (`META_LOGIN_CONFIG_ID`).
-6. Permissions used: `ads_management, ads_read, business_management, pages_show_list, pages_read_engagement, pages_manage_ads, instagram_basic`.
+6. Permissions used: `ads_management, ads_read, business_management, pages_show_list, pages_read_engagement`. Add `pages_manage_ads` or `instagram_basic` only after Meta enables and approves them for the app.
 7. While the app is in development mode, only people with a role on the app can connect. For customers you need **App Review (Advanced Access)** and **Business Verification**. Plan for this early, as it can take weeks.
 
 ## Step 12: Configure the OpenAI API

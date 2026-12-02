@@ -276,7 +276,7 @@ The owner creates an invitation on **Team** and sends the link (valid 7 days, si
 
 ## 9. Important notes
 
-- **Meta App Review:** live mode needs `ads_management`, `ads_read`, `business_management`, `pages_show_list`, `pages_read_engagement`, `pages_manage_ads` and `instagram_basic` to be approved (Advanced Access), plus **Business Verification**. Until then, only app admins/testers can connect. Use simulation mode for development.
+- **Meta App Review:** live mode needs `ads_management`, `ads_read`, `business_management`, `pages_show_list`, and `pages_read_engagement` approved for Advanced Access, plus **Business Verification** where required. Until approval, only app admins/testers can connect. Use simulation mode for development.
 - **Campaign created ≠ ad approved.** The app shows "In review" until Meta reports the ad ACTIVE, and shows Meta's feedback if an ad is rejected.
 - **No guaranteed results:** the UI and terms never promise conversions or sales.
 - **Node.js 22 reaches end-of-life in April 2027.** Newer Node versions need macOS 13.5+. Plan a macOS upgrade, or keep Node 22 only for local serving, since nothing here runs Node in production.
