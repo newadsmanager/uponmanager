@@ -69,9 +69,9 @@
           <div class="card-body">
             <form id="url-import-form" novalidate>
               <div class="field">
-                <label for="video-url">Direct public video URL</label>
-                <input class="input ltr" id="video-url" name="video_url" type="url" required pattern="https://.+" placeholder="https://example.com/video.mp4">
-                <span class="hint">Use a direct HTTPS MP4/MOV link from a publicly accessible host. Facebook or Instagram profile/post page links are not direct video files.</span>
+                <label for="video-url">Public video or share URL</label>
+                <input class="input ltr" id="video-url" name="video_url" type="url" required pattern="https://.+" placeholder="https://www.instagram.com/share/GeGPEZTDB">
+                <span class="hint">Accepts a direct public video link or a public Instagram/Facebook share/Reel/Post link. Private links cannot be imported.</span>
               </div>
               <div class="form-actions">
                 <button type="submit" class="btn btn-secondary" id="import-url-btn">Import video</button>

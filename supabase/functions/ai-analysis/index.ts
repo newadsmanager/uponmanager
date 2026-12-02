@@ -382,6 +382,11 @@ async function importPublicVideo(req: Request, userId: string, businessId: strin
     throw new HttpError(400, "Only public HTTPS video URLs are allowed", "validation_error");
   }
 
+  url = await resolvePublicVideoUrl(url);
+  if (url.protocol !== "https:" || /^((127\.)|(10\.)|(169\.254)|(192\.168)|(172\.(1[6-9]|2[0-9]|3[0-1])\.))/i.test(url.hostname)) {
+    throw new HttpError(400, "The resolved video URL is not public HTTPS", "video_url_invalid");
+  }
+
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 120_000);
   let downloaded: Response;
@@ -395,8 +400,8 @@ async function importPublicVideo(req: Request, userId: string, businessId: strin
   if (!downloaded.ok) throw new HttpError(502, "The public video URL returned an error", "network");
 
   const contentType = (downloaded.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
-  if (!["video/mp4", "video/quicktime"].includes(contentType)) {
-    throw new HttpError(415, "The URL must point directly to an MP4 or MOV video", "video_url_invalid");
+  if (!contentType.startsWith("video/") && contentType !== "application/octet-stream") {
+    throw new HttpError(415, "The URL must point to a public video or a public Instagram/Facebook share link", "video_url_invalid");
   }
   const length = Number(downloaded.headers.get("content-length") ?? 0);
   if (length > 524288000) throw new HttpError(413, "The video is larger than 500 MB", "video_url_too_large");
@@ -406,22 +411,24 @@ async function importPublicVideo(req: Request, userId: string, businessId: strin
   if (bytes.length > 524288000) throw new HttpError(413, "The video is larger than 500 MB", "video_url_too_large");
 
   const db = adminClient();
-  const ext = contentType === "video/quicktime" ? "mov" : "mp4";
+  const ext = contentType.includes("quicktime") ? "mov" : contentType.includes("webm") ? "webm" : contentType.includes("m4v") ? "m4v" : contentType.includes("x-msvideo") ? "avi" : "mp4";
+  const mime = contentType === "application/octet-stream" ? "video/mp4" : contentType;
   const path = `${businessId}/${crypto.randomUUID()}.${ext}`;
   const { error: uploadError } = await db.storage.from(BUCKET).upload(path, bytes, {
-    contentType,
+    contentType: mime,
     cacheControl: "3600",
     upsert: false,
   });
   if (uploadError) throw uploadError;
 
-  const name = url.pathname.split("/").filter(Boolean).pop() || `public-video.${ext}`;
+  const nameUrl = new URL(downloaded.url || url.href);
+  const name = nameUrl.pathname.split("/").filter(Boolean).pop() || `public-video.${ext}`;
   const { data: row, error } = await db.from("uploaded_creatives").insert({
     business_id: businessId,
     uploaded_by: userId,
     storage_path: path,
     file_name: name.slice(0, 200),
-    mime_type: contentType,
+    mime_type: mime,
     media_type: "video",
     file_size_bytes: bytes.length,
   }).select().single();
@@ -431,4 +438,43 @@ async function importPublicVideo(req: Request, userId: string, businessId: strin
   }
   await audit({ actorId: userId, actorType: "user", businessId, action: "creative.imported_public_url", entityType: "uploaded_creative", entityId: row.id, req, metadata: { source_host: url.hostname, bytes: bytes.length } });
   return json(req, { creative: row });
+}
+
+// ---------------------------------------------------------------------------
+// Social video URL resolver — for Instagram and Facebook share/profile links
+// ---------------------------------------------------------------------------
+async function resolvePublicVideoUrl(url: URL): Promise<URL> {
+  const host = url.hostname.toLowerCase();
+  const isSocialShare = ["www.instagram.com", "instagram.com", "www.facebook.com", "facebook.com", "fb.watch"].includes(host);
+  if (!isSocialShare) return url;
+
+  const res = await fetch(url, {
+    redirect: "follow",
+    headers: {
+      "User-Agent": "Mozilla/5.0 (compatible; AIAdsManager/1.0)",
+      "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8",
+    },
+  });
+  if (!res.ok) throw new HttpError(502, "Could not open the public social video link", "video_url_invalid");
+
+  const contentType = (res.headers.get("content-type") ?? "").toLowerCase();
+  if (contentType.startsWith("video/") || contentType === "application/octet-stream") {
+    return new URL(res.url || url.href);
+  }
+
+  const html = await res.text();
+  const patterns = [
+    /<meta[^>]+(?:property|name)=["'](?:og:video|og:video:secure_url|twitter:player:stream)["'][^>]+content=["']([^"']+)["']/i,
+    /<meta[^>]+content=["']([^"']+)["'][^>]+(?:property|name)=["'](?:og:video|og:video:secure_url|twitter:player:stream)["']/i,
+    /["']video_url["']\s*:\s*["'](https[^"']+)["']/i,
+  ];
+
+  for (const pattern of patterns) {
+    const match = html.match(pattern);
+    if (!match?.[1]) continue;
+    const decoded = match[1].replaceAll("&amp;", "&").replaceAll("\\u0025", "%").replaceAll("\\u0026", "&");
+    try { return new URL(decoded); } catch { /* continue */ }
+  }
+
+  throw new HttpError(422, "No public video was found at this Instagram or Facebook link", "video_url_invalid");
 }
