@@ -28,7 +28,14 @@
           <section class="card" aria-labelledby="report-title" aria-live="polite">
             <div class="card-header">
               <h2 id="report-title" data-i18n="analysis.report">Analysis report</h2>
-              <button type="button" class="btn btn-primary btn-sm" id="analyze-btn" disabled data-i18n="analysis.analyze">Analyze with AI</button>
+              <div class="row">
+                <select class="select" id="report-language" aria-label="Report language">
+                  <option value="en">English</option>
+                  <option value="ar">العربية</option>
+                </select>
+                <button type="button" class="btn btn-secondary btn-sm" id="translate-btn" disabled data-i18n="analysis.translate">Translate</button>
+                <button type="button" class="btn btn-primary btn-sm" id="analyze-btn" disabled data-i18n="analysis.analyze">Analyze with AI</button>
+              </div>
             </div>
             <div class="card-body" id="report"></div>
             <div class="card-footer" id="report-footer" hidden>

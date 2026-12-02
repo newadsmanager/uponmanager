@@ -922,4 +922,6 @@ export default {
     sent: 'Thank you — your message was sent.',
     contactUnavailable: 'The contact form is not available right now.',
   },
+  translate: 'Translate',
+  translated: 'Report translated.',
 };

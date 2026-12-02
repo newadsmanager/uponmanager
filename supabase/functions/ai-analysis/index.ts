@@ -29,6 +29,7 @@ serve("ai-analysis", async (req) => {
 
   if (action === "analyze") return await analyze(req, user.id, business.id, body);
   if (action === "recommend") return await recommend(req, user.id, business.id, body);
+  if (action === "translate") return await translateAnalysis(req, user.id, business.id, body);
   throw new HttpError(400, "Unknown action", "validation_error");
 });
 
@@ -232,6 +233,46 @@ async function recommend(req: Request, userId: string, businessId: string, body:
 
   await audit({ actorId: userId, actorType: "ai", businessId, action: "ai.campaign_recommended", entityType: "ai_campaign_recommendation", entityId: saved.id, req, metadata: { status, errors } });
   return json(req, { recommendation: saved });
+}
+
+// ---------------------------------------------------------------------------
+// translate
+// ---------------------------------------------------------------------------
+async function translateAnalysis(req: Request, userId: string, businessId: string, body: Record<string, unknown>) {
+  await rateLimit(`ai-translate:${userId}`, 15, 600);
+  const db = adminClient();
+  const analysisId = body.analysis_id;
+  if (typeof analysisId !== "string" || !UUID_RE.test(analysisId)) throw new HttpError(400, "Invalid analysis_id", "validation_error");
+
+  const target = body.language === "ar" ? "ar" : "en";
+  const { data: analysis, error } = await db.from("ai_analysis")
+    .select("id, result, status, locale")
+    .eq("id", analysisId).eq("business_id", businessId).maybeSingle();
+  if (error) throw error;
+  if (!analysis || analysis.status !== "completed" || !analysis.result) throw new HttpError(409, "Analyze the creative first", "analysis_required");
+  if (analysis.locale === target && analysis.result) return json(req, { analysis });
+
+  const cfg = aiConfig();
+  if (cfg.simulated) {
+    const result = { ...analysis.result, simulated: true };
+    const { data: saved, error: upErr } = await db.from("ai_analysis")
+      .update({ result, locale: target }).eq("id", analysis.id).select("*").single();
+    if (upErr) throw upErr;
+    return json(req, { analysis: saved });
+  }
+
+  const out = await structuredCompletion<Record<string, unknown>>({
+    schemaName: "translated_creative_analysis",
+    schema: ANALYSIS_SCHEMA,
+    system: `Translate every human-readable text in this JSON into ${LANG_NAME[target]}. Preserve numbers, booleans, enum values, keys, verdict values, and policy-risk structure exactly unless they are human-readable labels. Use natural ${LANG_NAME[target]}.`,
+    userText: JSON.stringify(analysis.result),
+  });
+
+  const { data: saved, error: upErr } = await db.from("ai_analysis")
+    .update({ result: out.data, locale: target }).eq("id", analysis.id).select("*").single();
+  if (upErr) throw upErr;
+  await audit({ actorId: userId, actorType: "ai", businessId, action: "ai.analysis_translated", entityType: "ai_analysis", entityId: analysis.id, req, metadata: { target } });
+  return json(req, { analysis: saved });
 }
 
 // ---------------------------------------------------------------------------

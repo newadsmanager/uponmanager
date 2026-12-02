@@ -925,4 +925,7 @@ export default {
     sent: 'شكرًا لك — تم إرسال رسالتك.',
     contactUnavailable: 'نموذج التواصل غير متاح حاليًا.',
   },
+
+  translate: 'ترجمة',
+  translated: 'تمت ترجمة التقرير.',
 };

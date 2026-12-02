@@ -3,6 +3,8 @@ import { bootPage } from '../app.js';
 import { supabase } from '../supabase.js';
 import { CONFIG } from '../config.js';
 import { renderAnalysis, runAnalysis } from '../analysis-view.js';
+import { callFunction } from '../api.js';
+import { getLang } from '../i18n.js';
 import { $, errorMessage, escapeHtml, formatDate, safeUrl, setLoading, t, toast, withSection } from '../ui.js';
 
 
@@ -10,10 +12,14 @@ function init(ctx) {
   const businessId = ctx.business.id;
   let creatives = [];
   let selected = null;
+  let latestAnalysis = null;
 
   const pickerEl = $('#creatives');
   const reportEl = $('#report');
   const analyzeBtn = $('#analyze-btn');
+  const translateBtn = $('#translate-btn');
+  const reportLanguage = $('#report-language');
+  reportLanguage.value = getLang();
 
   withSection(pickerEl, async () => {
     const { data, error } = await supabase.from('uploaded_creatives')
@@ -69,6 +75,9 @@ function init(ctx) {
       const { data, error } = await supabase.from('ai_analysis').select('*')
         .eq('creative_id', selected.id).eq('status', 'completed').order('created_at', { ascending: false }).limit(1).maybeSingle();
       if (error) throw error;
+      latestAnalysis = data;
+      translateBtn.disabled = !data;
+      if (data) reportLanguage.value = getLang();
       analyzeBtn.textContent = t(data ? 'analysis.reanalyze' : 'analysis.analyze');
       $('#report-footer').hidden = !data;
       reportEl.innerHTML = data ? renderAnalysis(data) : `<p class="muted">${escapeHtml(t('analysis.none'))}</p>`;
@@ -101,16 +110,40 @@ function init(ctx) {
     };
     try {
       const analysis = await runAnalysis({ creative: selected, businessId, onStage: progress });
+      latestAnalysis = analysis;
+      translateBtn.disabled = false;
       reportEl.innerHTML = renderAnalysis(analysis);
       $('#report-footer').hidden = false;
       analyzeBtn.textContent = t('analysis.reanalyze');
       toast(t('analysis.done'), 'success');
       loadHistory();
+      reportLanguage.value = getLang();
     } catch (err) {
       toast(errorMessage(err), 'error', 8000);
       await loadLatest();
     } finally {
       setLoading(analyzeBtn, false);
+    }
+  });
+
+  translateBtn.addEventListener('click', async () => {
+    if (!latestAnalysis) return;
+    setLoading(translateBtn, true);
+    try {
+      const { analysis } = await callFunction('ai-analysis', {
+        action: 'translate',
+        business_id: businessId,
+        analysis_id: latestAnalysis.id,
+        language: reportLanguage.value,
+      });
+      latestAnalysis = analysis;
+      reportEl.innerHTML = renderAnalysis(analysis);
+      translateBtn.disabled = false;
+      toast(t('analysis.translated'), 'success');
+    } catch (err) {
+      toast(errorMessage(err), 'error', 8000);
+    } finally {
+      setLoading(translateBtn, false);
     }
   });
 
