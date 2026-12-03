@@ -759,6 +759,7 @@ export default {
     meta_connection_mismatch: 'The ad account and Facebook Page must belong to the same Meta connection.',
     meta_api_access_blocked: 'Meta blocked API access. Confirm App Review permissions and that this Facebook account is an App Admin, Developer, or Tester.',
     meta_rate_limited: 'Meta temporarily rate-limited account sync. Wait a few minutes and try again.',
+    public_share_link_unsupported: 'This public Instagram/Facebook share link does not expose a downloadable video. Download the public video or use a direct public MP4, WebM, or MOV URL, or upload the file.',
   },
 
   billing: {

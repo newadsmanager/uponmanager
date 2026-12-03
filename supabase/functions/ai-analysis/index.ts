@@ -506,5 +506,7 @@ async function resolvePublicVideoUrl(url: URL): Promise<URL> {
     try { return new URL(decoded); } catch { /* continue */ }
   }
 
-  throw new HttpError(422, "No public video was found at this Instagram or Facebook share link", "video_url_invalid");
+  throw new HttpError(422,
+    "This public Instagram/Facebook share link does not expose a direct downloadable video. Download the public video or export a direct public MP4/WebM/MOV URL, or upload the file.",
+    "public_share_link_unsupported");
 }

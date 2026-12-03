@@ -42,6 +42,7 @@ for required in META_APP_ID META_APP_SECRET TOKEN_ENCRYPTION_KEY; do
 done
 
 npx --yes supabase@latest secrets set --project-ref "$PROJECT_REF" --env-file "$ENV_FILE"
+npx --yes supabase@latest db push --project-ref "$PROJECT_REF"
 npx --yes supabase@latest functions deploy --project-ref "$PROJECT_REF"
 
 rm -f "$ENV_FILE"

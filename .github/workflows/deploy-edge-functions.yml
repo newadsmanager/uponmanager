@@ -75,5 +75,8 @@ jobs:
 
           npx --yes supabase@latest secrets set --yes --project-ref "$SUPABASE_PROJECT_REF" --env-file /tmp/uponmanager-secrets.env
 
+      - name: Apply database migrations
+        run: npx --yes supabase@latest db push --yes --project-ref "$SUPABASE_PROJECT_REF"
+
       - name: Deploy all functions
         run: npx --yes supabase@latest functions deploy --yes --project-ref "$SUPABASE_PROJECT_REF"
