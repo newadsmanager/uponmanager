@@ -32,6 +32,8 @@ async function init(ctx) {
       const msg = t(r.simulated ? 'accounts.syncedSim' : 'accounts.synced', { a: r.ad_accounts, p: r.pages, i: r.instagram_accounts });
       if (quiet) showAlert(r.simulated ? 'sim' : 'success', msg);
       else toast(msg, 'success');
+      const profileMedia = Number(r.profile_media ?? 0);
+      if (profileMedia > 0) toast(t('profileImported', { n: profileMedia }), 'success');
       await reloadAll(businessId);
     } catch (err) {
       toast(errorMessage(err), 'error', 8000);

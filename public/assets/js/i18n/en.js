@@ -200,7 +200,7 @@ export default {
   accounts: {
     title: 'Connected accounts',
     heading: 'Facebook & Instagram',
-    lead: 'Connect with Facebook Login, then choose which ad account and Page the AI may use. Your access token is encrypted and never reaches the browser.',
+    lead: 'Sign in securely through Facebook OAuth. We never ask for or store your Facebook or Instagram password. Sync imports recent Page and Instagram media for AI analysis.',
     connect: 'Connect Facebook',
     connections: 'Connections',
     adAccounts: 'Ad accounts',
@@ -930,4 +930,5 @@ export default {
   },
   translate: 'Translate',
   translated: 'Report translated.',
+  profileImported: 'Also imported {n} recent Facebook/Instagram media item(s).',
 };

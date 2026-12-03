@@ -21,7 +21,7 @@ META_APP_ID=${META_APP_ID:-}
 META_APP_SECRET=${META_APP_SECRET:-}
 META_API_VERSION=v26.0
 META_REDIRECT_URI=https://${PROJECT_REF}.supabase.co/functions/v1/meta-oauth
-META_SCOPES=ads_management,ads_read,business_management,pages_show_list,pages_read_engagement
+META_SCOPES=ads_management,ads_read,business_management,pages_show_list,pages_read_engagement,pages_manage_posts,instagram_basic,instagram_content_publish
 OPENAI_MODEL=${OPENAI_MODEL:-gpt-5.5}
 TOKEN_ENCRYPTION_KEY=${TOKEN_ENCRYPTION_KEY:-}
 EOF

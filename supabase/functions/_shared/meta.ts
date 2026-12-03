@@ -14,6 +14,9 @@ export const META_DEFAULT_SCOPES = [
   "business_management",
   "pages_show_list",
   "pages_read_engagement",
+  "pages_manage_posts",
+  "instagram_basic",
+  "instagram_content_publish",
 ];
 
 export function metaConfig() {

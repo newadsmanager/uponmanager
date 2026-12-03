@@ -16,6 +16,22 @@ interface MetaPage {
   picture?: { data?: { url?: string } };
   instagram_business_account?: { id: string; username?: string; profile_picture_url?: string };
 }
+interface MetaIgMedia {
+  id: string;
+  caption?: string;
+  media_type?: "IMAGE" | "VIDEO" | "CAROUSEL_ALBUM";
+  media_url?: string;
+  thumbnail_url?: string;
+  permalink?: string;
+}
+
+interface MetaFeedItem {
+  id: string;
+  message?: string;
+  full_picture?: string;
+  permalink_url?: string;
+  attachments?: { data?: { media?: { image?: { src?: string } } }[] };
+}
 
 serve("meta-accounts", async (req) => {
   if (req.method !== "POST") throw new HttpError(405, "Method not allowed", "method_not_allowed");
@@ -112,6 +128,7 @@ serve("meta-accounts", async (req) => {
   }
 
   let igCount = 0;
+  let importedMedia = 0;
   if (pages.length) {
     const { data: savedPages, error: e2 } = await db.from("facebook_pages").upsert(
       pages.map((p) => ({
@@ -144,6 +161,45 @@ serve("meta-accounts", async (req) => {
       if (e3) throw e3;
     }
     igCount = igRows.length;
+
+    if (!simulated) {
+      for (const page of pages) {
+        try {
+          const feed = await meta.getAll<MetaFeedItem>(`${page.id}/feed`, {
+            fields: "id,message,full_picture,permalink_url,attachments{media{image{src}}}",
+            limit: 25,
+          });
+          for (const post of feed) {
+            const attachmentUrl = post.attachments?.data?.[0]?.media?.image?.src;
+            const mediaUrl = post.full_picture || attachmentUrl;
+            if (!mediaUrl) continue;
+            if (await downloadProfileMedia(db, conn.business_id, user.id, "facebook", post.id, mediaUrl, token, post.message, post.permalink_url)) {
+              importedMedia++;
+            }
+          }
+        } catch (err) {
+          console.warn("Facebook profile media sync skipped", page.id, String(err));
+        }
+
+        const ig = page.instagram_business_account;
+        if (!ig?.id) continue;
+        try {
+          const media = await meta.getAll<MetaIgMedia>(`${ig.id}/media`, {
+            fields: "id,caption,media_type,media_url,thumbnail_url,permalink",
+            limit: 25,
+          });
+          for (const item of media) {
+            const mediaUrl = item.media_url || item.thumbnail_url;
+            if (!mediaUrl) continue;
+            if (await downloadProfileMedia(db, conn.business_id, user.id, "instagram", item.id, mediaUrl, token, item.caption, item.permalink)) {
+              importedMedia++;
+            }
+          }
+        } catch (err) {
+          console.warn("Instagram profile media sync skipped", ig.id, String(err));
+        }
+      }
+    }
   }
 
   await db.from("meta_connections")
@@ -153,8 +209,77 @@ serve("meta-accounts", async (req) => {
   await audit({
     actorId: user.id, businessId: conn.business_id, action: "meta.accounts_synced",
     entityType: "meta_connection", entityId: conn.id, req,
-    metadata: { ad_accounts: adAccounts.length, pages: pages.length, instagram: igCount, simulated },
+    metadata: { ad_accounts: adAccounts.length, pages: pages.length, instagram: igCount, profile_media: importedMedia, simulated },
   });
 
-  return json(req, { ad_accounts: adAccounts.length, pages: pages.length, instagram_accounts: igCount, simulated });
+  return json(req, { ad_accounts: adAccounts.length, pages: pages.length, instagram_accounts: igCount, profile_media: importedMedia, simulated });
 });
+
+async function downloadProfileMedia(
+  db: ReturnType<typeof adminClient>,
+  businessId: string,
+  userId: string,
+  platform: "facebook" | "instagram",
+  metaId: string,
+  mediaUrl: string,
+  accessToken: string,
+  caption?: string,
+  sourceUrl?: string,
+): Promise<boolean> {
+  const url = new URL(mediaUrl);
+  url.searchParams.set("access_token", accessToken);
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 120_000);
+  let res: Response;
+  try {
+    res = await fetch(url, { signal: controller.signal });
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+  if (!res.ok) return false;
+
+  const mime = (res.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  const mediaType = mime.startsWith("video/") ? "video" : mime.startsWith("image/") ? "image" : null;
+  if (!mediaType) return false;
+
+  const bytes = new Uint8Array(await res.arrayBuffer());
+  if (!bytes.length || bytes.length > 524288000) return false;
+
+  const ext = mediaType === "video"
+    ? (mime.includes("quicktime") ? "mov" : mime.includes("webm") ? "webm" : "mp4")
+    : (mime.includes("png") ? "png" : mime.includes("webp") ? "webp" : "jpg");
+  const storageMime = mediaType === "image"
+    ? (mime.includes("png") ? "image/png" : mime.includes("webp") ? "image/webp" : "image/jpeg")
+    : (mime.includes("quicktime") ? "video/quicktime" : mime.includes("webm") ? "video/webm" : "video/mp4");
+  const path = `${businessId}/${crypto.randomUUID()}.${ext}`;
+
+  const { error: uploadError } = await db.storage.from("creatives").upload(path, bytes, {
+    contentType: storageMime,
+    cacheControl: "3600",
+    upsert: false,
+  });
+  if (uploadError) return false;
+
+  const { error: insertError } = await db.from("uploaded_creatives").insert({
+    business_id: businessId,
+    uploaded_by: userId,
+    storage_path: path,
+    file_name: `${platform}-${metaId}.${ext}`.slice(0, 200),
+    mime_type: storageMime,
+    media_type: mediaType,
+    file_size_bytes: bytes.length,
+    source_platform: platform,
+    source_meta_id: metaId,
+    source_url: sourceUrl ?? null,
+    source_caption: caption?.slice(0, 4000) ?? null,
+  });
+  if (insertError) {
+    await db.storage.from("creatives").remove([path]);
+    if (!String(insertError.message).includes("duplicate")) console.warn("profile media insert failed", insertError.message);
+    return false;
+  }
+  return true;
+}
